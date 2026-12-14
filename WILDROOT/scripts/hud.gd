@@ -1,6 +1,8 @@
 extends CanvasLayer
 ## Lightweight survival HUD with inventory and crafting panels.
 
+const FARM_PLOT_SCENE := preload("res://scenes/farm_plot.tscn")
+
 @onready var health_bar: ProgressBar = $MarginContainer/Panel/VBox/Health
 @onready var hunger_bar: ProgressBar = $MarginContainer/Panel/VBox/Hunger
 @onready var thirst_bar: ProgressBar = $MarginContainer/Panel/VBox/Thirst
@@ -20,6 +22,7 @@ var inventory_text: Label
 var craft_panel: PanelContainer
 var craft_status: Label
 var _farm_refresh_elapsed: float = 0.0
+var _farm_visuals: Dictionary = {}
 
 const RECIPE_LABELS := {
     &"campfire": "Campfire  |  Wood 5 + Stone 3",
@@ -278,9 +281,29 @@ func _harvest_crop(plot_id: int) -> void:
 
 func _on_crop_planted(plot_id: int, crop_id: StringName) -> void:
     farm_status.text = "Planted %s in plot #%d." % [String(crop_id), plot_id]
+    var world := get_node_or_null("/root/WILDROOT")
+    var player := get_node_or_null("/root/WILDROOT/Player") as Node3D
+    if not is_instance_valid(world) or not is_instance_valid(player):
+        return
+    var visual := FARM_PLOT_SCENE.instantiate() as WildrootFarmPlotVisual
+    var crop_data: Dictionary = WildrootFarmingManager.CROPS[crop_id]
+    visual.configure_plot(crop_id, Time.get_unix_time_from_system(), float(crop_data["grow_seconds"]))
+    world.add_child(visual)
+    var grid_index := plot_id - 1
+    var column := grid_index % 3
+    var row := int(grid_index / 3)
+    var side_offset := (float(column) - 1.0) * 1.8
+    var forward_offset := 3.0 + float(row) * 1.8
+    visual.global_position = player.global_position + player.global_basis.x * side_offset - player.global_basis.z * forward_offset
+    _farm_visuals[plot_id] = visual
 
-func _on_crop_harvested(_plot_id: int, crop_id: StringName, amount: int) -> void:
+func _on_crop_harvested(plot_id: int, crop_id: StringName, amount: int) -> void:
     farm_status.text = "Harvested %d %s." % [amount, String(crop_id)]
+    if _farm_visuals.has(plot_id):
+        var visual: Node = _farm_visuals[plot_id]
+        if is_instance_valid(visual):
+            visual.queue_free()
+        _farm_visuals.erase(plot_id)
 
 func _on_crop_failed(_plot_id: int, reason: String) -> void:
     farm_status.text = reason
