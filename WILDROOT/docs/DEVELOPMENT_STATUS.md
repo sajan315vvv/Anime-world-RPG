@@ -34,6 +34,7 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 - docs/QUEST_AND_PROGRESSION.md
 
 ## Recently added
+- Save/Load buttons are now connected to the HUD. The local JSON save stores player position, survival values, inventory and planted crop timestamps/IDs; loading rebuilds the simple farm-plot visuals. Pet taming, world resource depletion and day/night time are not yet included in save data.
 - scripts/cooking_manager.gd — starter cooking recipes require a crafted Campfire item; cooked berries, roasted carrots and trail porridge can be eaten to restore hunger. Cooking panel is connected to the HUD. This is a prototype inventory-based cooking loop; a placed fire, cooking animation and full save integration are not included.
 
 ## Not implemented yet
