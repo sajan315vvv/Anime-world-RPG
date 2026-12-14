@@ -34,6 +34,7 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 - docs/QUEST_AND_PROGRESSION.md
 
 ## Recently added
+- Touch camera look is now added: drag on the right side of the screen to rotate the camera; movement direction follows the camera's horizontal facing. The left joystick and right-side action buttons remain available for multi-touch play.
 - `scenes/forest_region.tscn` and `scripts/forest_region.gd` add the first 256 m × 256 m forest dressing pass: batched low-poly tree trunks/canopies, shrubs and rocks, with the start area and a central lane kept open. These are procedural placeholder visuals, not final art; the wider 4 km × 4 km world, collision on decorative vegetation, biome streaming and finished terrain remain future work.
 - Save/Load buttons are now connected to the HUD. The local JSON save stores player position, survival values, inventory and planted crop timestamps/IDs; loading rebuilds the simple farm-plot visuals. Pet taming, world resource depletion and day/night time are not yet included in save data.
 - scripts/cooking_manager.gd — starter cooking recipes require a crafted Campfire item; cooked berries, roasted carrots and trail porridge can be eaten to restore hunger. Cooking panel is connected to the HUD. This is a prototype inventory-based cooking loop; a placed fire, cooking animation and full save integration are not included.
