@@ -21,6 +21,9 @@ var inventory_panel: PanelContainer
 var inventory_text: Label
 var craft_panel: PanelContainer
 var craft_status: Label
+var cooking_manager: WildrootCookingManager
+var cooking_panel: PanelContainer
+var cooking_status: Label
 var _farm_refresh_elapsed: float = 0.0
 var _farm_visuals: Dictionary = {}
 
@@ -69,6 +72,12 @@ func _ready() -> void:
     _build_action_buttons()
     _build_inventory_panel()
     _build_craft_panel()
+    cooking_manager = WildrootCookingManager.new()
+    cooking_manager.name = "CookingManager"
+    add_child(cooking_manager)
+    cooking_manager.cooking_succeeded.connect(_on_cooking_succeeded)
+    cooking_manager.cooking_failed.connect(_on_cooking_failed)
+    _build_cooking_panel()
     _build_farm_panel()
     if is_instance_valid(inventory):
         inventory.inventory_changed.connect(_refresh_inventory)
@@ -98,8 +107,8 @@ func _build_action_buttons() -> void:
     var actions := HBoxContainer.new()
     actions.name = "ActionButtons"
     actions.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-    actions.position = Vector2(-270.0, 18.0)
-    actions.size = Vector2(252.0, 42.0)
+    actions.position = Vector2(-350.0, 18.0)
+    actions.size = Vector2(332.0, 42.0)
     add_child(actions)
 
     var inventory_button := Button.new()
@@ -119,6 +128,12 @@ func _build_action_buttons() -> void:
     farm_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     farm_button.pressed.connect(_toggle_farming)
     actions.add_child(farm_button)
+
+    var cooking_button := Button.new()
+    cooking_button.text = "COOK"
+    cooking_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    cooking_button.pressed.connect(_toggle_cooking)
+    actions.add_child(cooking_button)
 
 func _build_inventory_panel() -> void:
     inventory_panel = PanelContainer.new()
@@ -187,6 +202,7 @@ func _toggle_inventory() -> void:
     if inventory_panel.visible:
         craft_panel.visible = false
         farm_panel.visible = false
+        cooking_panel.visible = false
         _refresh_inventory()
 
 func _toggle_crafting() -> void:
@@ -194,6 +210,83 @@ func _toggle_crafting() -> void:
     if craft_panel.visible:
         inventory_panel.visible = false
         farm_panel.visible = false
+        cooking_panel.visible = false
+
+func _build_cooking_panel() -> void:
+    cooking_panel = PanelContainer.new()
+    cooking_panel.name = "CookingPanel"
+    cooking_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+    cooking_panel.position = Vector2(-310.0, 68.0)
+    cooking_panel.size = Vector2(292.0, 300.0)
+    cooking_panel.visible = false
+    add_child(cooking_panel)
+
+    var box := VBoxContainer.new()
+    cooking_panel.add_child(box)
+    var title := Label.new()
+    title.text = "COOKING"
+    box.add_child(title)
+    cooking_status = Label.new()
+    cooking_status.text = "Carry a crafted Campfire to cook."
+    cooking_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    box.add_child(cooking_status)
+
+    var berry_button := Button.new()
+    berry_button.text = "Cook Berry Snack  |  Berry 2 + Wood 1"
+    berry_button.pressed.connect(_cook_recipe.bind(&"berry_bake"))
+    box.add_child(berry_button)
+    var carrot_button := Button.new()
+    carrot_button.text = "Roast Carrots  |  Carrot 2 + Wood 1"
+    carrot_button.pressed.connect(_cook_recipe.bind(&"roasted_carrot"))
+    box.add_child(carrot_button)
+    var porridge_button := Button.new()
+    porridge_button.text = "Make Trail Porridge  |  Wheat 1 + Berry 1"
+    porridge_button.pressed.connect(_cook_recipe.bind(&"trail_porridge"))
+    box.add_child(porridge_button)
+
+    var eat_button := Button.new()
+    eat_button.text = "Eat Best Available Meal"
+    eat_button.pressed.connect(_eat_best_food)
+    box.add_child(eat_button)
+    var close_button := Button.new()
+    close_button.text = "CLOSE"
+    close_button.pressed.connect(func(): cooking_panel.visible = false)
+    box.add_child(close_button)
+
+func _toggle_cooking() -> void:
+    cooking_panel.visible = not cooking_panel.visible
+    if cooking_panel.visible:
+        inventory_panel.visible = false
+        craft_panel.visible = false
+        farm_panel.visible = false
+
+func _cook_recipe(recipe_id: StringName) -> void:
+    if not is_instance_valid(inventory):
+        cooking_status.text = "Inventory unavailable."
+        return
+    cooking_manager.cook(recipe_id, inventory)
+
+func _eat_best_food() -> void:
+    if not is_instance_valid(inventory) or not is_instance_valid(stats):
+        cooking_status.text = "Player stats or inventory unavailable."
+        return
+    var food_order: Array[StringName] = [&"trail_porridge", &"roasted_carrots", &"cooked_berries"]
+    for food_id in food_order:
+        if inventory.has_item(food_id, 1):
+            cooking_manager.eat(food_id, inventory, stats)
+            return
+    cooking_status.text = "No cooked food available."
+
+func _on_cooking_succeeded(food_id: StringName) -> void:
+    cooking_status.text = "Prepared: %s" % String(food_id).replace("_", " ").capitalize()
+    _refresh_inventory()
+
+func _on_cooking_failed(_recipe_id: StringName, reason: String) -> void:
+    cooking_status.text = reason
+
+func _on_food_eaten(food_id: StringName, hunger_restored: float) -> void:
+    cooking_status.text = "Ate %s (+%d hunger)." % [String(food_id).replace("_", " "), int(hunger_restored)]
+    _refresh_inventory()
 
 func _build_farm_panel() -> void:
     farm_panel = PanelContainer.new()
@@ -240,6 +333,7 @@ func _toggle_farming() -> void:
     if farm_panel.visible:
         inventory_panel.visible = false
         craft_panel.visible = false
+        cooking_panel.visible = false
         _refresh_farm_plots()
 
 func _plant_crop(crop_id: StringName) -> void:
