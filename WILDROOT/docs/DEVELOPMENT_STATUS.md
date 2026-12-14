@@ -14,7 +14,7 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 - scripts/survival_stats.gd — hunger, thirst, health, stamina and temperature values.
 - scripts/inventory_manager.gd — item stacks, slot limits and save-data conversion.
 - scripts/crafting_manager.gd — starter recipes expanded for tools, building pieces and crop seeds.
-- scripts/farming_manager.gd — starter crop planting, timed growth and harvesting data logic; HUD now exposes planting and harvesting controls.
+- scripts/farming_manager.gd — starter crop planting, timed growth and harvesting data logic; HUD exposes planting/harvesting controls and spawns visible low-poly farm plots.
 - scripts/pet_companion.gd — peaceful food-based taming and follow behaviour base for future animal scenes.
 - docs/EXPANDED_CONTENT_CATALOG.md — materials, equipment, home building, farming and named pet progression catalogue.
 - docs/ITEMS_AND_RESOURCES.md — expanded stable IDs for seeds, crops, ores, processed materials and food.
@@ -38,7 +38,7 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 - Production terrain, biome art, vegetation and world streaming.
 - Free-look camera drag, crouch, map and inventory overlay are not implemented yet.
 - Actual building placement, collision checks and persistence.
-- Farm plot world visuals, watering, crop growth-stage meshes and saving farm state. The current farm UI tracks abstract plots only; it does not yet place them in the 3D world.
+- Watering, farm-state save/load and final crop art. Farm plots now appear as simple low-poly soil patches with placeholder crop meshes; plot placement is automatic in a small grid near the player, not a free-placement building tool.
 - Animal models, wildlife spawning, food sources and companion scenes/UI; pet script is not yet connected to an animal scene.
 - NPC dialogue, wildlife AI, combat, dungeons and story chapters.
 - Multiplayer.
