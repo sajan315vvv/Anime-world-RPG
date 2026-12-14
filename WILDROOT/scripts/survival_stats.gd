@@ -11,7 +11,6 @@ signal needs_depleted(stat_name: StringName)
 @export_range(1.0, 100.0) var max_health: float = 100.0
 @export_range(0.0, 10.0) var hunger_loss_per_minute: float = 1.2
 @export_range(0.0, 10.0) var thirst_loss_per_minute: float = 1.8
-@export_range(0.0, 10.0) var stamina_recovery_per_second: float = 12.0
 
 var health: float = 100.0
 var hunger: float = 100.0
@@ -19,6 +18,7 @@ var thirst: float = 100.0
 var stamina: float = 100.0
 var temperature: float = 50.0
 var _health_signal_sent: bool = false
+var _depleted_needs: Dictionary = {}
 
 func _ready() -> void:
     health = max_health
@@ -37,8 +37,12 @@ func change_need(stat_name: StringName, amount: float) -> void:
     var updated := clampf(current + amount, 0.0, 100.0)
     _set_stat(stat_name, updated)
     stat_changed.emit(stat_name, updated)
-    if updated <= 0.0:
+
+    if updated <= 0.0 and not _depleted_needs.has(stat_name):
+        _depleted_needs[stat_name] = true
         needs_depleted.emit(stat_name)
+    elif updated > 0.0:
+        _depleted_needs.erase(stat_name)
 
 func change_health(amount: float) -> void:
     health = clampf(health + amount, 0.0, max_health)
