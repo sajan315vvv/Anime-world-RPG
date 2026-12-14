@@ -36,26 +36,27 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 ## Recently added
 - Touch camera look is now added: drag on the right side of the screen to rotate the camera; movement direction follows the camera's horizontal facing. The left joystick and right-side action buttons remain available for multi-touch play.
 - `scenes/forest_region.tscn` and `scripts/forest_region.gd` add the first 256 m × 256 m forest dressing pass: batched low-poly tree trunks/canopies, shrubs and rocks, with the start area and a central lane kept open. These are procedural placeholder visuals, not final art; the wider 4 km × 4 km world, collision on decorative vegetation, biome streaming and finished terrain remain future work.
-- Save/Load buttons are now connected to the HUD. The local JSON save stores player position, survival values, inventory and planted crop timestamps/IDs; loading rebuilds the simple farm-plot visuals. Pet taming, world resource depletion and day/night time are not yet included in save data.
-- scripts/cooking_manager.gd — starter cooking recipes require a crafted Campfire item; cooked berries, roasted carrots and trail porridge can be eaten to restore hunger. Cooking panel is connected to the HUD. This is a prototype inventory-based cooking loop; a placed fire, cooking animation and full save integration are not included.
+- Save/Load buttons are connected to the HUD. Local JSON save data includes player position, survival values, inventory, planted crop data, tamed companion state/position, and each registered harvestable resource node's remaining quantity. Restore uses the scene node paths, so changing the saved scene hierarchy may require a save migration. Day/night time and resource respawn countdowns are not persisted.
+- `scripts/cooking_manager.gd` — starter cooking recipes require a crafted Campfire item; cooked berries, roasted carrots and trail porridge can be eaten to restore hunger. Cooking panel is connected to the HUD. This is a prototype inventory-based cooking loop; a placed fire and cooking animation are not included.
 
 ## Not implemented yet
 - Final Rowan and Mira character models, rigs and animations.
 - Production terrain, biome art, vegetation and world streaming.
 - Free-look camera drag, crouch, map and inventory overlay are not implemented yet.
 - Actual building placement, collision checks and persistence.
-- Watering, farm-state save/load and final crop art. Farm plots now appear as simple low-poly soil patches with placeholder crop meshes; plot placement is automatic in a small grid near the player, not a free-placement building tool.
-- Final animal models/animations, wildlife AI and spawning ecology, food acquisition for every pet type, pet roster UI and companion save/load. Starter wolf, dog and fox placeholder scenes spawn in the test area; interaction can tame them when the required food is available. Mountain dog and deer scenes are prepared for later regions.
+- Watering, farm-state save/load validation and final crop art. Farm plots now appear as simple low-poly soil patches with placeholder crop meshes; plot placement is automatic in a small grid near the player, not a free-placement building tool.
+- Final animal models/animations, wildlife AI and spawning ecology, food acquisition for every pet type, pet roster UI and companion save/load runtime validation. Starter wolf, dog and fox placeholder scenes spawn in the test area; interaction can tame them when the required food is available. Mountain dog and deer scenes are prepared for later regions.
 - NPC dialogue, wildlife AI, combat, dungeons and story chapters.
 - Multiplayer.
 - Android export configuration and release build.
 
 ## Verification status
-Files have been written to GitHub, but this environment has not run the project in Godot. No claim of successful engine import, runtime testing, Android performance testing or APK generation is made. Validate each milestone in a suitable Godot 4 environment before treating it as working.
+The latest recorded GitHub Actions run imported the project and completed the Godot 4.3 Web export successfully. Its separate GitHub Pages deployment step failed, so there is no verified live play link from that run. CI export success does not prove on-device gameplay, touch behavior, save/load runtime correctness, Android performance or APK generation. The newest save changes still need a fresh CI run and in-game testing.
 
 ## Next implementation order
-1. Add food gathering and cooking so every starter pet can be tamed through normal play.
-2. Add save/load for crop plots and tamed companions.
-3. Build a small forest region with paths, plants, rocks and peaceful wildlife.
-4. Add visible construction previews and placeable home pieces.
-5. Improve character models, animations and camera controls.
+1. Verify pet/resource save-load changes in CI and in a running Godot build.
+2. Add visible resource depletion/respawn feedback and basic pet roster UI.
+3. Add food gathering and cooking so every starter pet can be tamed through normal play.
+4. Build a small forest trail/landmark and peaceful wildlife behaviors.
+5. Add visible construction previews and placeable home pieces.
+6. Improve character models, animations and camera controls.
