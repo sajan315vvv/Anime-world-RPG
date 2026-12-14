@@ -531,6 +531,35 @@ func _connect_resource_feedback() -> void:
             resource.resource_depleted.connect(_on_resource_depleted)
         if not resource.resource_respawned.is_connected(_on_resource_respawned):
             resource.resource_respawned.connect(_on_resource_respawned)
+    for node in get_tree().get_nodes_in_group("wildroot_pets"):
+        if not node is WildrootPetCompanion:
+            continue
+        var pet := node as WildrootPetCompanion
+        if not pet.pet_tamed.is_connected(_on_pet_tamed):
+            pet.pet_tamed.connect(_on_pet_tamed)
+        if not pet.pet_taming_failed.is_connected(_on_pet_taming_failed):
+            pet.pet_taming_failed.connect(_on_pet_taming_failed)
+
+func _on_pet_tamed(pet_id: StringName) -> void:
+    var pet := _find_pet_by_id(pet_id)
+    var display := String(pet_id).replace("_", " ").capitalize()
+    if is_instance_valid(pet):
+        display = pet.display_name
+    status_label.text = "%s joined your team!" % display
+    _refresh_pet_roster()
+
+func _on_pet_taming_failed(pet_id: StringName, reason: String) -> void:
+    var display := String(pet_id).replace("_", " ").capitalize()
+    var pet := _find_pet_by_id(pet_id)
+    if is_instance_valid(pet):
+        display = pet.display_name
+    status_label.text = "%s: %s" % [display, reason]
+
+func _find_pet_by_id(pet_id: StringName) -> WildrootPetCompanion:
+    for node in get_tree().get_nodes_in_group("wildroot_pets"):
+        if node is WildrootPetCompanion and (node as WildrootPetCompanion).pet_id == pet_id:
+            return node as WildrootPetCompanion
+    return null
 
 func _on_resource_harvested(resource_id: StringName, amount: int, remaining: int) -> void:
     status_label.text = "Collected %d %s  |  %d left" % [
