@@ -10,10 +10,20 @@ var _joystick_finger: int = -1
 var _joystick_origin: Vector2 = Vector2.ZERO
 var _joystick_vector: Vector2 = Vector2.ZERO
 var _button_fingers: Dictionary = {}
+var _look_finger: int = -1
+var _last_look_position: Vector2 = Vector2.ZERO
+var _camera_pivot: Node3D
+var _camera_pitch: float = -0.18
+@export var look_sensitivity: float = 0.006
+@export_range(-1.2, -0.05) var min_camera_pitch: float = -1.0
+@export_range(0.05, 1.2) var max_camera_pitch: float = 0.45
 
 func _ready() -> void:
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     mouse_filter = Control.MOUSE_FILTER_IGNORE
+    _camera_pivot = get_node_or_null("/root/WILDROOT/Player/CameraPivot") as Node3D
+    if is_instance_valid(_camera_pivot):
+        _camera_pitch = _camera_pivot.rotation.x
     queue_redraw()
 
 func _input(event: InputEvent) -> void:
@@ -41,12 +51,19 @@ func _begin_touch(finger: int, position: Vector2) -> void:
         _button_fingers[finger] = action
         Input.action_press(action)
         queue_redraw()
+    elif position.x >= size.x * 0.48 and _look_finger == -1:
+        _look_finger = finger
+        _last_look_position = position
 
 func _move_touch(finger: int, position: Vector2) -> void:
     if finger == _joystick_finger:
         _update_joystick(position)
+    elif finger == _look_finger:
+        _update_camera_look(position)
 
 func _end_touch(finger: int) -> void:
+    if finger == _look_finger:
+        _look_finger = -1
     if finger == _joystick_finger:
         _joystick_finger = -1
         _joystick_vector = Vector2.ZERO
@@ -63,6 +80,15 @@ func _end_touch(finger: int) -> void:
         if not still_held:
             Input.action_release(action)
         queue_redraw()
+
+func _update_camera_look(position: Vector2) -> void:
+    if not is_instance_valid(_camera_pivot):
+        return
+    var drag_delta := position - _last_look_position
+    _last_look_position = position
+    _camera_pivot.rotation.y -= drag_delta.x * look_sensitivity
+    _camera_pitch = clampf(_camera_pitch - drag_delta.y * look_sensitivity, min_camera_pitch, max_camera_pitch)
+    _camera_pivot.rotation.x = _camera_pitch
 
 func _joystick_center(size: Vector2) -> Vector2:
     return Vector2(125.0, size.y - 125.0)
