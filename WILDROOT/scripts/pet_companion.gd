@@ -54,7 +54,9 @@ func _create_placeholder_animal() -> void:
     head_mesh.height = 0.5
     _add_animal_part(head_mesh, fur, Vector3(0.0, 0.94, -0.42), Vector3.ONE)
 
-    var ear_mesh := ConeMesh.new()
+    # CylinderMesh is available in Godot 4.3; scale it into short pointed-looking ears.
+    var ear_mesh := CylinderMesh.new()
+    ear_mesh.top_radius = 0.015
     ear_mesh.bottom_radius = 0.09
     ear_mesh.height = 0.24
     _add_animal_part(ear_mesh, dark_fur, Vector3(-0.15, 1.17, -0.43), Vector3.ONE)
