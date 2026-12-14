@@ -2,8 +2,8 @@ extends CharacterBody3D
 class_name WildrootPlayerController
 
 ## Starter controller for Godot 4. Attach to a CharacterBody3D.
-## Required Input Map actions: move_left, move_right, move_forward,
-## move_back, jump. Camera pivot is optional.
+## Required Input Map actions are configured in project.godot.
+## Camera pivot is optional; touch controls can call set_running().
 
 @export_group("Movement")
 @export var walk_speed: float = 4.5
@@ -48,7 +48,8 @@ func _physics_process(delta: float) -> void:
     right = right.normalized()
 
     var move_direction := (right * input_vector.x + forward * -input_vector.y).normalized()
-    var target_speed := run_speed if run_requested else walk_speed
+    var sprint_active := run_requested or Input.is_action_pressed("sprint")
+    var target_speed := run_speed if sprint_active else walk_speed
     var target_velocity := move_direction * target_speed
 
     velocity.x = move_toward(velocity.x, target_velocity.x, acceleration * delta)
