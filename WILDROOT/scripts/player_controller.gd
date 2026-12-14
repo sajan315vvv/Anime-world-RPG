@@ -47,13 +47,9 @@ func _physics_process(delta: float) -> void:
         "move_left", "move_right", "move_forward", "move_back"
     )
 
-    var basis_source: Node3D = camera_pivot if is_instance_valid(camera_pivot) else self
-    var forward := -basis_source.global_basis.z
-    var right := basis_source.global_basis.x
-    forward.y = 0.0
-    right.y = 0.0
-    forward = forward.normalized()
-    right = right.normalized()
+    # World-aligned movement keeps controls predictable until a free-look camera is added.
+    var forward := Vector3.FORWARD
+    var right := Vector3.RIGHT
 
     var move_direction := (right * input_vector.x + forward * -input_vector.y).normalized()
     var sprint_active := run_requested or Input.is_action_pressed("sprint")
