@@ -58,3 +58,37 @@ func harvest_crop(inventory: WildrootInventory, plot_id: int) -> int:
     plots.erase(plot_id)
     crop_harvested.emit(plot_id, crop_id, amount)
     return amount
+
+
+func get_save_data() -> Dictionary:
+    var saved_plots: Dictionary = {}
+    for plot_id in plots:
+        var plot: Dictionary = plots[plot_id]
+        saved_plots[String(plot_id)] = {
+            "crop_id": String(plot["crop_id"]),
+            "planted_at": float(plot["planted_at"])
+        }
+    return {
+        "next_plot_id": _next_plot_id,
+        "plots": saved_plots
+    }
+
+func load_save_data(data: Dictionary) -> void:
+    plots.clear()
+    _next_plot_id = 1
+    var saved_plots: Dictionary = data.get("plots", {})
+    for key in saved_plots:
+        var plot_id := int(key)
+        var saved_plot: Dictionary = saved_plots[key]
+        var crop_id := StringName(saved_plot.get("crop_id", ""))
+        if plot_id <= 0 or not CROPS.has(crop_id):
+            continue
+        var planted_at := float(saved_plot.get("planted_at", Time.get_unix_time_from_system()))
+        plots[plot_id] = {
+            "crop_id": crop_id,
+            "planted_at": planted_at,
+            "ready": false
+        }
+        crop_planted.emit(plot_id, crop_id)
+        _next_plot_id = maxi(_next_plot_id, plot_id + 1)
+    _next_plot_id = maxi(_next_plot_id, int(data.get("next_plot_id", 1)))
