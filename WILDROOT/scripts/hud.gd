@@ -11,6 +11,10 @@ extends CanvasLayer
 var stats: WildrootSurvivalStats
 var inventory: WildrootInventory
 var crafting_manager: WildrootCraftingManager
+var farming_manager: WildrootFarmingManager
+var farm_panel: PanelContainer
+var farm_status: Label
+var farm_plot_list: VBoxContainer
 var inventory_panel: PanelContainer
 var inventory_text: Label
 var craft_panel: PanelContainer
@@ -45,6 +49,12 @@ func _ready() -> void:
     add_child(crafting_manager)
     crafting_manager.crafting_succeeded.connect(_on_crafting_succeeded)
     crafting_manager.crafting_failed.connect(_on_crafting_failed)
+    farming_manager = WildrootFarmingManager.new()
+    farming_manager.name = "FarmingManager"
+    add_child(farming_manager)
+    farming_manager.crop_planted.connect(_on_crop_planted)
+    farming_manager.crop_harvested.connect(_on_crop_harvested)
+    farming_manager.crop_failed.connect(_on_crop_failed)
 
     if stats == null:
         status_label.text = "HUD: player stats not found"
@@ -55,6 +65,7 @@ func _ready() -> void:
     _build_action_buttons()
     _build_inventory_panel()
     _build_craft_panel()
+    _build_farm_panel()
     if is_instance_valid(inventory):
         inventory.inventory_changed.connect(_refresh_inventory)
     _refresh_inventory()
@@ -93,6 +104,12 @@ func _build_action_buttons() -> void:
     craft_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     craft_button.pressed.connect(_toggle_crafting)
     actions.add_child(craft_button)
+
+    var farm_button := Button.new()
+    farm_button.text = "FARM"
+    farm_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    farm_button.pressed.connect(_toggle_farming)
+    actions.add_child(farm_button)
 
 func _build_inventory_panel() -> void:
     inventory_panel = PanelContainer.new()
@@ -166,6 +183,100 @@ func _toggle_crafting() -> void:
     craft_panel.visible = not craft_panel.visible
     if craft_panel.visible:
         inventory_panel.visible = false
+
+
+func _build_farm_panel() -> void:
+    farm_panel = PanelContainer.new()
+    farm_panel.name = "FarmingPanel"
+    farm_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+    farm_panel.position = Vector2(-310.0, 68.0)
+    farm_panel.size = Vector2(292.0, 330.0)
+    farm_panel.visible = false
+    add_child(farm_panel)
+
+    var box := VBoxContainer.new()
+    farm_panel.add_child(box)
+    var title := Label.new()
+    title.text = "FARMING"
+    box.add_child(title)
+    farm_status = Label.new()
+    farm_status.text = "Plant seeds, then harvest when ready."
+    farm_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    box.add_child(farm_status)
+
+    var wheat_button := Button.new()
+    wheat_button.text = "Plant Wheat  |  1 seed"
+    wheat_button.pressed.connect(_plant_crop.bind(&"wheat"))
+    box.add_child(wheat_button)
+    var carrot_button := Button.new()
+    carrot_button.text = "Plant Carrot  |  1 seed"
+    carrot_button.pressed.connect(_plant_crop.bind(&"carrot"))
+    box.add_child(carrot_button)
+    var berry_button := Button.new()
+    berry_button.text = "Plant Berry Bush  |  1 seed"
+    berry_button.pressed.connect(_plant_crop.bind(&"berry_bush"))
+    box.add_child(berry_button)
+
+    farm_plot_list = VBoxContainer.new()
+    farm_plot_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    box.add_child(farm_plot_list)
+    var close_button := Button.new()
+    close_button.text = "CLOSE"
+    close_button.pressed.connect(func(): farm_panel.visible = false)
+    box.add_child(close_button)
+
+func _toggle_farming() -> void:
+    farm_panel.visible = not farm_panel.visible
+    if farm_panel.visible:
+        inventory_panel.visible = false
+        craft_panel.visible = false
+        _refresh_farm_plots()
+
+func _plant_crop(crop_id: StringName) -> void:
+    if not is_instance_valid(inventory):
+        farm_status.text = "Inventory unavailable."
+        return
+    var plot_id := farming_manager.plant_crop(inventory, crop_id)
+    if plot_id > 0:
+        _refresh_farm_plots()
+
+func _refresh_farm_plots() -> void:
+    if not is_instance_valid(farm_plot_list):
+        return
+    for child in farm_plot_list.get_children():
+        child.queue_free()
+    for plot_id in farming_manager.plots:
+        var crop_id: StringName = farming_manager.plots[plot_id]["crop_id"]
+        var ready := farming_manager.is_ready(int(plot_id))
+        var row := HBoxContainer.new()
+        var label := Label.new()
+        label.text = "%s #%d — %s" % [
+            String(crop_id).replace("_", " ").capitalize(),
+            int(plot_id),
+            "READY" if ready else "GROWING"
+        ]
+        label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        row.add_child(label)
+        var harvest_button := Button.new()
+        harvest_button.text = "HARVEST" if ready else "WAIT"
+        harvest_button.disabled = not ready
+        harvest_button.pressed.connect(_harvest_crop.bind(int(plot_id)))
+        row.add_child(harvest_button)
+        farm_plot_list.add_child(row)
+
+func _harvest_crop(plot_id: int) -> void:
+    var amount := farming_manager.harvest_crop(inventory, plot_id)
+    if amount > 0:
+        _refresh_farm_plots()
+
+func _on_crop_planted(plot_id: int, crop_id: StringName) -> void:
+    farm_status.text = "Planted %s in plot #%d." % [String(crop_id), plot_id]
+
+func _on_crop_harvested(_plot_id: int, crop_id: StringName, amount: int) -> void:
+    farm_status.text = "Harvested %d %s." % [amount, String(crop_id)]
+
+func _on_crop_failed(_plot_id: int, reason: String) -> void:
+    farm_status.text = reason
 
 func _refresh_inventory() -> void:
     if not is_instance_valid(inventory_text):
