@@ -42,9 +42,8 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 Files have been written to GitHub, but this environment has not run the project in Godot. No claim of successful engine import, runtime testing, Android performance testing or APK generation is made. Validate each milestone in a suitable Godot 4 environment before treating it as working.
 
 ## Next implementation order
-1. Integrate the player scene into a test world.
-2. Add touch controls and a minimal HUD.
-3. Add resource collection and crafting interaction.
-4. Add day/night scene integration.
-5. Add local save/load UI and test persistence.
-6. Build one small terrain region before expanding the full world.
+1. Add an inventory/crafting HUD and connect the crafting manager.
+2. Integrate and check the day/night cycle in the main scene.
+3. Add save/load UI and persistence checks.
+4. Build one small terrain region with ground variation, grass and paths.
+5. Add gathering plants and more resource types.
