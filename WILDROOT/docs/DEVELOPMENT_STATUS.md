@@ -17,9 +17,10 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 - scripts/farming_manager.gd — starter crop planting, timed growth and harvesting data logic.
 - scripts/pet_companion.gd — peaceful food-based taming and follow behaviour base for future animal scenes.
 - docs/EXPANDED_CONTENT_CATALOG.md — materials, equipment, home building, farming and named pet progression catalogue.
+- docs/ITEMS_AND_RESOURCES.md — expanded stable IDs for seeds, crops, ores, processed materials and food.
 - scripts/save_manager.gd — local JSON save/load helper.
 - scripts/resource_node.gd — harvestable resource node base; connected to the player inventory.
-- scenes/world_resources.tscn — two trees yielding wood and one stone deposit, with collision shapes and respawn timers.
+- scenes/world_resources.tscn — two trees, one stone deposit, one berry bush and one fiber plant with collision shapes and respawn timers.
 - scripts/world_interactable.gd — reusable interaction base.
 - scripts/day_night_cycle.gd — basic time and sun-light cycle.
 - scripts/quest_manager.gd — starter quest progress tracking.
