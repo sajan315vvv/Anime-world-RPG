@@ -38,10 +38,10 @@ func _create_placeholder_animal() -> void:
 
     var collision := CollisionShape3D.new()
     var capsule_shape := CapsuleShape3D.new()
-    capsule_shape.radius = 0.38
-    capsule_shape.height = 1.05
+    capsule_shape.radius = 0.45
+    capsule_shape.height = 1.6
     collision.shape = capsule_shape
-    collision.position.y = 0.53
+    collision.position.y = 0.8
     add_child(collision)
 
     var body_mesh := CapsuleMesh.new()
