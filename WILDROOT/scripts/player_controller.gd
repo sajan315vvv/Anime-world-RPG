@@ -85,6 +85,14 @@ func _try_interact() -> void:
             print("Collected %d %s" % [collected, (target as WildrootResourceNode).resource_id])
         else:
             print("Cannot collect: inventory full, depleted, or tool missing.")
+    elif target is WildrootPetCompanion:
+        var pet := target as WildrootPetCompanion
+        if pet.offer_food(inventory, self):
+            print("%s is now your companion!" % pet.display_name)
+        else:
+            print("Offer %d %s to tame %s." % [
+                pet.food_required, String(pet.preferred_food).replace("_", " "), pet.display_name
+            ])
 
 func set_running(enabled: bool) -> void:
     run_requested = enabled
