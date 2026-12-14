@@ -6,5 +6,5 @@
 script = ExtResource("1_pet")
 pet_id = &"forest_wolf"
 display_name = "Forest Wolf"
-preferred_food = &"raw_meat"
-food_required = 3
+preferred_food = &"berry"
+food_required = 5
