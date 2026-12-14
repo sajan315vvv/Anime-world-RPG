@@ -13,7 +13,7 @@ signal pet_taming_failed(pet_id: StringName, reason: String)
 @export var follow_distance: float = 2.5
 
 var is_tamed: bool = false
-var owner: Node3D
+var pet_owner: Node3D
 
 func offer_food(inventory: WildrootInventory, player: Node3D) -> bool:
     if is_tamed:
@@ -28,13 +28,13 @@ func offer_food(inventory: WildrootInventory, player: Node3D) -> bool:
     if not inventory.remove_item(preferred_food, food_required):
         pet_taming_failed.emit(pet_id, "Food could not be used.")
         return false
-    owner = player
+    pet_owner = player
     is_tamed = true
     pet_tamed.emit(pet_id)
     return true
 
 func _physics_process(delta: float) -> void:
-    if not is_tamed or not is_instance_valid(owner):
+    if not is_tamed or not is_instance_valid(pet_owner):
         velocity.x = move_toward(velocity.x, 0.0, follow_speed * delta)
         velocity.z = move_toward(velocity.z, 0.0, follow_speed * delta)
         if not is_on_floor():
@@ -42,7 +42,7 @@ func _physics_process(delta: float) -> void:
         move_and_slide()
         return
 
-    var offset := owner.global_position - global_position
+    var offset := pet_owner.global_position - global_position
     offset.y = 0.0
     if offset.length() > follow_distance:
         var direction := offset.normalized()
