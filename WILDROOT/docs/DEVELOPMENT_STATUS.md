@@ -37,6 +37,8 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 - Touch camera look is now added: drag on the right side of the screen to rotate the camera; movement direction follows the camera's horizontal facing. The left joystick and right-side action buttons remain available for multi-touch play.
 - `scenes/forest_region.tscn` and `scripts/forest_region.gd` add the first 256 m × 256 m forest dressing pass: batched low-poly tree trunks/canopies, shrubs and rocks, with the start area and a central lane kept open. These are procedural placeholder visuals, not final art; the wider 4 km × 4 km world, collision on decorative vegetation, biome streaming and finished terrain remain future work.
 - Save/Load buttons are connected to the HUD. Local JSON save data includes player position, survival values, inventory, planted crop data, tamed companion state/position, and each registered harvestable resource node's remaining quantity. Restore uses the scene node paths, so changing the saved scene hierarchy may require a save migration. Day/night time and resource respawn countdowns are not persisted.
+- HUD now has a PETS roster panel listing each registered animal as WILD or YOUR COMPANION, showing its preferred food or approximate distance from the player. It refreshes while open. This is a basic roster, not a pet command/management system.
+- Harvestable resource nodes now hide their mesh and disable their collision when depleted, then restore both after their configured respawn delay. Save restoration also reapplies the depleted/visible state.
 - `scripts/cooking_manager.gd` — starter cooking recipes require a crafted Campfire item; cooked berries, roasted carrots and trail porridge can be eaten to restore hunger. Cooking panel is connected to the HUD. This is a prototype inventory-based cooking loop; a placed fire and cooking animation are not included.
 
 ## Not implemented yet
@@ -54,9 +56,8 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 The latest recorded GitHub Actions run imported the project and completed the Godot 4.3 Web export successfully. Its separate GitHub Pages deployment step failed, so there is no verified live play link from that run. CI export success does not prove on-device gameplay, touch behavior, save/load runtime correctness, Android performance or APK generation. The newest save changes still need a fresh CI run and in-game testing.
 
 ## Next implementation order
-1. Verify pet/resource save-load changes in CI and in a running Godot build.
-2. Add visible resource depletion/respawn feedback and basic pet roster UI.
-3. Add food gathering and cooking so every starter pet can be tamed through normal play.
-4. Build a small forest trail/landmark and peaceful wildlife behaviors.
-5. Add visible construction previews and placeable home pieces.
-6. Improve character models, animations and camera controls.
+1. Verify pet/resource save-load changes, resource visuals and roster UI in CI and in a running Godot build.
+2. Add food gathering and cooking so every starter pet can be tamed through normal play.
+3. Build a small forest trail/landmark and peaceful wildlife behaviors.
+4. Add visible construction previews and placeable home pieces.
+5. Improve character models, animations and camera controls.
