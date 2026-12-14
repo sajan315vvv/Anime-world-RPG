@@ -22,3 +22,18 @@ This folder starts the WILDROOT project with its own Godot project configuration
 
 ## Important limitation
 The files are saved to GitHub, but this does not mean the game is complete, compiled, or tested. A compatible Godot build environment is still required to run and package it. Do not install or run a heavy editor on the user's phone.
+
+
+## Cloud Web build (phone-friendly testing path)
+
+A GitHub Actions workflow is provided at `.github/workflows/wildroot-web.yml`.
+It uses a remote Godot 4.3 build container to import the project and export the Web preset to `WILDROOT/build`, then attempts to publish that build with GitHub Pages.
+
+### One-time repository setting
+In the repository's **Settings → Pages**, set the build/deployment source to **GitHub Actions**. The workflow requires Pages deployment permission. The first run may fail at deployment if Pages is not enabled or the repository's Actions permissions block the workflow.
+
+### Important
+- No Godot editor is required on the user's phone.
+- A successful Actions build is still required before a playable browser link exists.
+- This is an early Web export path, not proof that every 3D feature works in mobile browsers.
+- Mobile browser compatibility and performance must be tested on the target phone.
