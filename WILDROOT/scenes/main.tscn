@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/pets/forest_wolf.tscn" id="6_wolf"]
 [ext_resource type="PackedScene" path="res://scenes/pets/village_dog.tscn" id="7_dog"]
 [ext_resource type="PackedScene" path="res://scenes/pets/red_fox.tscn" id="8_fox"]
+[ext_resource type="PackedScene" path="res://scenes/forest_region.tscn" id="9_forest"]
 
 [sub_resource type="Environment" id="Environment_world"]
 background_mode = 1
@@ -17,10 +18,10 @@ ambient_light_color = Color(0.72, 0.76, 0.82, 1)
 ambient_light_energy = 0.7
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
-size = Vector2(40, 40)
+size = Vector2(256, 256)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
-size = Vector3(40, 1, 40)
+size = Vector3(256, 1, 256)
 
 [node name="WILDROOT" type="Node3D"]
 script = ExtResource("1_manager")
@@ -46,6 +47,8 @@ shape = SubResource("BoxShape3D_ground")
 [node name="HUD" parent="." instance=ExtResource("3_hud")]
 
 [node name="TouchControls" parent="." instance=ExtResource("4_touch")]
+
+[node name="ForestRegion" parent="." instance=ExtResource("9_forest")]
 
 [node name="WorldResources" parent="." instance=ExtResource("5_resources")]
 
