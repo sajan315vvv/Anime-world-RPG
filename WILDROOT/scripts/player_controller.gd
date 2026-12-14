@@ -19,6 +19,14 @@ class_name WildrootPlayerController
 var gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 var run_requested: bool = false
 var movement_enabled: bool = true
+var inventory: WildrootInventory
+
+func _ready() -> void:
+    if not is_instance_valid(camera_pivot):
+        camera_pivot = get_node_or_null("CameraPivot") as Node3D
+    if not is_instance_valid(camera) and is_instance_valid(camera_pivot):
+        camera = camera_pivot.get_node_or_null("Camera3D") as Camera3D
+    inventory = get_node_or_null("Inventory") as WildrootInventory
 
 func _physics_process(delta: float) -> void:
     if not movement_enabled:
@@ -60,6 +68,27 @@ func _physics_process(delta: float) -> void:
         rotation.y = lerp_angle(rotation.y, target_angle, rotation_speed * delta)
 
     move_and_slide()
+
+    if Input.is_action_just_pressed("interact"):
+        _try_interact()
+
+func _try_interact() -> void:
+    if not is_instance_valid(camera) or not is_instance_valid(inventory):
+        return
+    var ray_start := camera.global_position
+    var ray_end := ray_start + (-camera.global_basis.z * 3.0)
+    var query := PhysicsRayQueryParameters3D.create(ray_start, ray_end)
+    query.exclude = [get_rid()]
+    var hit := get_world_3d().direct_space_state.intersect_ray(query)
+    if hit.is_empty():
+        return
+    var target: Object = hit.get("collider")
+    if target is WildrootResourceNode:
+        var collected := (target as WildrootResourceNode).harvest(inventory)
+        if collected > 0:
+            print("Collected %d %s" % [collected, (target as WildrootResourceNode).resource_id])
+        else:
+            print("Cannot collect: inventory full, depleted, or tool missing.")
 
 func set_running(enabled: bool) -> void:
     run_requested = enabled
