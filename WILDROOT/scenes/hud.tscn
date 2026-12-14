@@ -29,6 +29,10 @@ theme_override_constants/separation = 6
 layout_mode = 2
 text = "SURVIVAL STATUS"
 
+[node name="Resources" type="Label" parent="MarginContainer/Panel/VBox"]
+layout_mode = 2
+text = "WOOD: 0   STONE: 0"
+
 [node name="Health" type="ProgressBar" parent="MarginContainer/Panel/VBox"]
 custom_minimum_size = Vector2(220, 14)
 layout_mode = 2
