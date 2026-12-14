@@ -26,6 +26,9 @@ var cooking_panel: PanelContainer
 var cooking_status: Label
 var save_manager: WildrootSaveManager
 var save_status: Label
+var pet_panel: PanelContainer
+var pet_list: VBoxContainer
+var _pet_refresh_elapsed: float = 0.0
 var _farm_refresh_elapsed: float = 0.0
 var _farm_visuals: Dictionary = {}
 
@@ -89,6 +92,7 @@ func _ready() -> void:
     cooking_manager.food_eaten.connect(_on_food_eaten)
     _build_cooking_panel()
     _build_farm_panel()
+    _build_pet_panel()
     if is_instance_valid(inventory):
         inventory.inventory_changed.connect(_refresh_inventory)
     _refresh_inventory()
@@ -99,6 +103,11 @@ func _process(delta: float) -> void:
         if _farm_refresh_elapsed >= 1.0:
             _farm_refresh_elapsed = 0.0
             _refresh_farm_plots()
+    if is_instance_valid(pet_panel) and pet_panel.visible:
+        _pet_refresh_elapsed += delta
+        if _pet_refresh_elapsed >= 1.0:
+            _pet_refresh_elapsed = 0.0
+            _refresh_pet_roster()
     if not is_instance_valid(stats):
         return
     health_bar.value = stats.health
@@ -179,8 +188,8 @@ func _build_action_buttons() -> void:
     var actions := HBoxContainer.new()
     actions.name = "ActionButtons"
     actions.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-    actions.position = Vector2(-350.0, 18.0)
-    actions.size = Vector2(332.0, 42.0)
+    actions.position = Vector2(-430.0, 18.0)
+    actions.size = Vector2(412.0, 42.0)
     add_child(actions)
 
     var inventory_button := Button.new()
@@ -206,6 +215,12 @@ func _build_action_buttons() -> void:
     cooking_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     cooking_button.pressed.connect(_toggle_cooking)
     actions.add_child(cooking_button)
+
+    var pets_button := Button.new()
+    pets_button.text = "PETS"
+    pets_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    pets_button.pressed.connect(_toggle_pets)
+    actions.add_child(pets_button)
 
 func _build_inventory_panel() -> void:
     inventory_panel = PanelContainer.new()
@@ -275,6 +290,7 @@ func _toggle_inventory() -> void:
         craft_panel.visible = false
         farm_panel.visible = false
         cooking_panel.visible = false
+        pet_panel.visible = false
         _refresh_inventory()
 
 func _toggle_crafting() -> void:
@@ -283,6 +299,7 @@ func _toggle_crafting() -> void:
         inventory_panel.visible = false
         farm_panel.visible = false
         cooking_panel.visible = false
+        pet_panel.visible = false
 
 func _build_cooking_panel() -> void:
     cooking_panel = PanelContainer.new()
@@ -331,6 +348,7 @@ func _toggle_cooking() -> void:
         inventory_panel.visible = false
         craft_panel.visible = false
         farm_panel.visible = false
+        pet_panel.visible = false
 
 func _cook_recipe(recipe_id: StringName) -> void:
     if not is_instance_valid(inventory):
@@ -406,6 +424,7 @@ func _toggle_farming() -> void:
         inventory_panel.visible = false
         craft_panel.visible = false
         cooking_panel.visible = false
+        pet_panel.visible = false
         _refresh_farm_plots()
 
 func _plant_crop(crop_id: StringName) -> void:
@@ -499,3 +518,77 @@ func _on_crafting_succeeded(recipe_id: StringName) -> void:
 
 func _on_crafting_failed(_recipe_id: StringName, reason: String) -> void:
     craft_status.text = reason
+
+func _build_pet_panel() -> void:
+    pet_panel = PanelContainer.new()
+    pet_panel.name = "PetRosterPanel"
+    pet_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+    pet_panel.position = Vector2(-310.0, 68.0)
+    pet_panel.size = Vector2(292.0, 300.0)
+    pet_panel.visible = false
+    add_child(pet_panel)
+
+    var box := VBoxContainer.new()
+    pet_panel.add_child(box)
+    var title := Label.new()
+    title.text = "COMPANION ROSTER"
+    box.add_child(title)
+    var scroll := ScrollContainer.new()
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    box.add_child(scroll)
+    pet_list = VBoxContainer.new()
+    pet_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    scroll.add_child(pet_list)
+    var hint := Label.new()
+    hint.text = "Approach a wild animal and use INTERACT with its preferred food."
+    hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    box.add_child(hint)
+    var close_button := Button.new()
+    close_button.text = "CLOSE"
+    close_button.pressed.connect(func(): pet_panel.visible = false)
+    box.add_child(close_button)
+    _refresh_pet_roster()
+
+func _toggle_pets() -> void:
+    pet_panel.visible = not pet_panel.visible
+    if pet_panel.visible:
+        inventory_panel.visible = false
+        craft_panel.visible = false
+        farm_panel.visible = false
+        cooking_panel.visible = false
+        _refresh_pet_roster()
+
+func _refresh_pet_roster() -> void:
+    if not is_instance_valid(pet_list):
+        return
+    for child in pet_list.get_children():
+        child.queue_free()
+    var pets := get_tree().get_nodes_in_group("wildroot_pets")
+    if pets.is_empty():
+        var empty_label := Label.new()
+        empty_label.text = "No animals found in this region."
+        pet_list.add_child(empty_label)
+        return
+    for node in pets:
+        if not node is WildrootPetCompanion:
+            continue
+        var pet := node as WildrootPetCompanion
+        var row := VBoxContainer.new()
+        var name_label := Label.new()
+        var state := "YOUR COMPANION" if pet.is_tamed else "WILD"
+        name_label.text = "%s — %s" % [pet.display_name, state]
+        row.add_child(name_label)
+        var detail := Label.new()
+        if pet.is_tamed:
+            var player := get_node_or_null("/root/WILDROOT/Player") as Node3D
+            var distance_text := ""
+            if is_instance_valid(player):
+                distance_text = " • %.0f m away" % pet.global_position.distance_to(player.global_position)
+            detail.text = "Following you%s" % distance_text
+        else:
+            detail.text = "Needs %d %s" % [
+                pet.food_required,
+                String(pet.preferred_food).replace("_", " ")
+            ]
+        row.add_child(detail)
+        pet_list.add_child(row)
