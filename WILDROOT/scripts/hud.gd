@@ -24,6 +24,8 @@ var craft_status: Label
 var cooking_manager: WildrootCookingManager
 var cooking_panel: PanelContainer
 var cooking_status: Label
+var save_manager: WildrootSaveManager
+var save_status: Label
 var _farm_refresh_elapsed: float = 0.0
 var _farm_visuals: Dictionary = {}
 
@@ -69,6 +71,13 @@ func _ready() -> void:
     else:
         status_label.text = "SURVIVAL STATUS"
 
+    save_manager = WildrootSaveManager.new()
+    save_manager.name = "SaveManager"
+    add_child(save_manager)
+    save_manager.save_completed.connect(_on_save_completed)
+    save_manager.save_failed.connect(_on_save_failed)
+    save_manager.load_failed.connect(_on_load_failed)
+    _build_save_controls()
     _build_action_buttons()
     _build_inventory_panel()
     _build_craft_panel()
@@ -103,6 +112,68 @@ func _process(delta: float) -> void:
             inventory.get_item_count(&"berry"),
             inventory.get_item_count(&"fiber")
         ]
+
+
+func _build_save_controls() -> void:
+    var bar := HBoxContainer.new()
+    bar.name = "SaveControls"
+    bar.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+    bar.position = Vector2(18.0, -58.0)
+    bar.size = Vector2(310.0, 40.0)
+    add_child(bar)
+
+    var save_button := Button.new()
+    save_button.text = "SAVE"
+    save_button.custom_minimum_size.x = 90.0
+    save_button.pressed.connect(_save_game)
+    bar.add_child(save_button)
+
+    var load_button := Button.new()
+    load_button.text = "LOAD"
+    load_button.custom_minimum_size.x = 90.0
+    load_button.pressed.connect(_load_game)
+    bar.add_child(load_button)
+
+    save_status = Label.new()
+    save_status.text = "Not saved"
+    save_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    save_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    bar.add_child(save_status)
+
+func _save_game() -> void:
+    if not is_instance_valid(save_manager) or not is_instance_valid(stats) or not is_instance_valid(inventory):
+        if is_instance_valid(save_status):
+            save_status.text = "Save unavailable"
+        return
+    var player := get_node_or_null("/root/WILDROOT/Player") as Node3D
+    save_manager.save_game(stats, inventory, player, farming_manager)
+
+func _load_game() -> void:
+    if not is_instance_valid(save_manager) or not is_instance_valid(stats) or not is_instance_valid(inventory):
+        if is_instance_valid(save_status):
+            save_status.text = "Load unavailable"
+        return
+    var data := save_manager.load_game()
+    if data.is_empty():
+        return
+    for visual in _farm_visuals.values():
+        if is_instance_valid(visual):
+            (visual as Node).queue_free()
+    _farm_visuals.clear()
+    var player := get_node_or_null("/root/WILDROOT/Player") as Node3D
+    if save_manager.apply_save(data, stats, inventory, player, farming_manager):
+        _refresh_inventory()
+        _refresh_farm_plots()
+        save_status.text = "Loaded"
+
+func _on_save_completed() -> void:
+    save_status.text = "Saved"
+
+func _on_save_failed(reason: String) -> void:
+    save_status.text = reason
+
+func _on_load_failed(reason: String) -> void:
+    save_status.text = reason
 
 func _build_action_buttons() -> void:
     var actions := HBoxContainer.new()
