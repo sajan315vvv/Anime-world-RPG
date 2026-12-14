@@ -7,6 +7,10 @@ A separate game project stored inside this repository. It does not modify the ex
 
 This folder starts the WILDROOT project with its own Godot project configuration, main scene, starter script, design brief, and development roadmap.
 
+## Display format
+- One landscape aspect ratio only: **16:9**.
+- Base viewport: **1280 × 720** (16:9). No alternate aspect-ratio presets are planned.
+
 ## Target
 - Single-player first; multiplayer is a later phase.
 - Large survival sandbox with multiple biomes, exploration, crafting, building, wildlife, NPCs, quests, and dungeons.
