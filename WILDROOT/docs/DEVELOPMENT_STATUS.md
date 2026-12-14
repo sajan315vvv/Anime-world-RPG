@@ -33,6 +33,9 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 - docs/ITEMS_AND_RESOURCES.md
 - docs/QUEST_AND_PROGRESSION.md
 
+## Recently added
+- scripts/cooking_manager.gd — starter cooking recipes require a crafted Campfire item; cooked berries, roasted carrots and trail porridge can be eaten to restore hunger. Cooking panel is connected to the HUD. This is a prototype inventory-based cooking loop; a placed fire, cooking animation and full save integration are not included.
+
 ## Not implemented yet
 - Final Rowan and Mira character models, rigs and animations.
 - Production terrain, biome art, vegetation and world streaming.
