@@ -10,7 +10,7 @@ const SAVE_PATH := "user://wildroot_save.json"
 const SAVE_VERSION := 1
 
 func save_game(survival: WildrootSurvivalStats, inventory: WildrootInventory,
-        player: Node3D = null) -> bool:
+        player: Node3D = null, farming: WildrootFarmingManager = null) -> bool:
     if not is_instance_valid(survival) or not is_instance_valid(inventory):
         save_failed.emit("Required game data component is missing.")
         return false
@@ -25,6 +25,7 @@ func save_game(survival: WildrootSurvivalStats, inventory: WildrootInventory,
             "temperature": survival.temperature
         },
         "inventory": inventory.get_save_data(),
+        "farming": farming.get_save_data() if is_instance_valid(farming) else {},
         "player": {}
     }
 
@@ -76,7 +77,8 @@ func load_game() -> Dictionary:
     return data
 
 func apply_save(data: Dictionary, survival: WildrootSurvivalStats,
-        inventory: WildrootInventory, player: Node3D = null) -> bool:
+        inventory: WildrootInventory, player: Node3D = null,
+        farming: WildrootFarmingManager = null) -> bool:
     if data.is_empty() or not is_instance_valid(survival) or not is_instance_valid(inventory):
         return false
 
@@ -88,6 +90,8 @@ func apply_save(data: Dictionary, survival: WildrootSurvivalStats,
     survival.temperature = clampf(float(survival_data.get("temperature", 50.0)), 0.0, 100.0)
 
     inventory.load_save_data(data.get("inventory", {}))
+    if is_instance_valid(farming):
+        farming.load_save_data(data.get("farming", {}))
 
     if is_instance_valid(player):
         var player_data: Dictionary = data.get("player", {})
