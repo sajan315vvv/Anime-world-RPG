@@ -4,24 +4,22 @@ class_name WildrootCraftingManager
 signal crafting_succeeded(recipe_id: StringName)
 signal crafting_failed(recipe_id: StringName, reason: String)
 
-## Early recipe table. Item IDs are StringNames shared with inventory.
+## Recipes use stable item IDs shared with inventory, quests and save files.
 const RECIPES := {
-    &"campfire": {
-        "inputs": {&"wood": 5, &"stone": 3},
-        "output": {&"campfire": 1}
-    },
-    &"wooden_chest": {
-        "inputs": {&"wood": 8},
-        "output": {&"wooden_chest": 1}
-    },
-    &"basic_shelter": {
-        "inputs": {&"wood": 12, &"fiber": 6},
-        "output": {&"basic_shelter": 1}
-    },
-    &"workbench": {
-        "inputs": {&"wood": 10, &"stone": 4},
-        "output": {&"workbench": 1}
-    }
+    &"campfire": {"inputs": {&"wood": 5, &"stone": 3}, "output": {&"campfire": 1}},
+    &"wooden_chest": {"inputs": {&"wood": 8}, "output": {&"wooden_chest": 1}},
+    &"basic_shelter": {"inputs": {&"wood": 12, &"fiber": 6}, "output": {&"basic_shelter": 1}},
+    &"workbench": {"inputs": {&"wood": 10, &"stone": 4}, "output": {&"workbench": 1}},
+    &"stone_axe": {"inputs": {&"wood": 3, &"stone": 5, &"fiber": 2}, "output": {&"stone_axe": 1}},
+    &"stone_pickaxe": {"inputs": {&"wood": 3, &"stone": 7, &"fiber": 2}, "output": {&"stone_pickaxe": 1}},
+    &"wooden_spear": {"inputs": {&"wood": 4, &"fiber": 2}, "output": {&"wooden_spear": 1}},
+    &"simple_bow": {"inputs": {&"wood": 5, &"fiber": 4}, "output": {&"simple_bow": 1}},
+    &"wooden_wall": {"inputs": {&"wood": 6}, "output": {&"wooden_wall": 1}},
+    &"wooden_floor": {"inputs": {&"wood": 4}, "output": {&"wooden_floor": 1}},
+    &"wooden_door": {"inputs": {&"wood": 5, &"fiber": 1}, "output": {&"wooden_door": 1}},
+    &"farm_plot": {"inputs": {&"wood": 3, &"fiber": 4}, "output": {&"farm_plot": 1}},
+    &"wheat_seeds": {"inputs": {&"berry": 2}, "output": {&"wheat_seeds": 3}},
+    &"carrot_seeds": {"inputs": {&"berry": 2}, "output": {&"carrot_seeds": 2}}
 }
 
 func craft(recipe_id: StringName, inventory: WildrootInventory) -> bool:
@@ -41,23 +39,24 @@ func craft(recipe_id: StringName, inventory: WildrootInventory) -> bool:
             crafting_failed.emit(recipe_id, "Not enough materials.")
             return false
 
+    # Check all output stacks and free slots before removing any ingredients.
+    var new_slots := 0
     for item_id in outputs:
         var output_amount := int(outputs[item_id])
         var current_amount := inventory.get_item_count(item_id)
         if current_amount + output_amount > inventory.stack_limit:
-            if current_amount == 0 and inventory.get_remaining_slots() <= 0:
-                crafting_failed.emit(recipe_id, "Inventory is full.")
-                return false
             crafting_failed.emit(recipe_id, "Output stack is full.")
             return false
+        if current_amount == 0:
+            new_slots += 1
+    if new_slots > inventory.get_remaining_slots():
+        crafting_failed.emit(recipe_id, "Inventory is full.")
+        return false
 
     for item_id in inputs:
         inventory.remove_item(item_id, int(inputs[item_id]))
     for item_id in outputs:
-        if not inventory.add_item(item_id, int(outputs[item_id])):
-            push_error("Crafting rollback required; inventory changed during craft.")
-            crafting_failed.emit(recipe_id, "Inventory changed during crafting.")
-            return false
+        inventory.add_item(item_id, int(outputs[item_id]))
 
     crafting_succeeded.emit(recipe_id)
     return true
