@@ -4,7 +4,7 @@ class_name WildrootPetCompanion
 signal pet_tamed(pet_id: StringName)
 signal pet_taming_failed(pet_id: StringName, reason: String)
 
-## Attach to a future animal scene. Taming is peaceful: offer its preferred food.
+## Low-poly placeholder animal. Taming is peaceful: offer its preferred food.
 @export var pet_id: StringName = &"forest_wolf"
 @export var display_name: String = "Forest Wolf"
 @export var preferred_food: StringName = &"raw_meat"
@@ -14,6 +14,72 @@ signal pet_taming_failed(pet_id: StringName, reason: String)
 
 var is_tamed: bool = false
 var pet_owner: Node3D
+
+func _ready() -> void:
+    _create_placeholder_animal()
+
+func _create_placeholder_animal() -> void:
+    var body_color := Color(0.42, 0.44, 0.48)
+    if pet_id == &"village_dog":
+        body_color = Color(0.58, 0.39, 0.22)
+    elif pet_id == &"red_fox":
+        body_color = Color(0.82, 0.34, 0.12)
+    elif pet_id == &"mountain_dog":
+        body_color = Color(0.78, 0.72, 0.60)
+    elif pet_id == &"forest_deer":
+        body_color = Color(0.48, 0.30, 0.16)
+
+    var fur := StandardMaterial3D.new()
+    fur.albedo_color = body_color
+    fur.roughness = 0.95
+    var dark_fur := StandardMaterial3D.new()
+    dark_fur.albedo_color = body_color.darkened(0.28)
+    dark_fur.roughness = 0.95
+
+    var collision := CollisionShape3D.new()
+    var capsule_shape := CapsuleShape3D.new()
+    capsule_shape.radius = 0.38
+    capsule_shape.height = 1.05
+    collision.shape = capsule_shape
+    collision.position.y = 0.53
+    add_child(collision)
+
+    var body_mesh := CapsuleMesh.new()
+    body_mesh.radius = 0.38
+    body_mesh.height = 0.95
+    _add_animal_part(body_mesh, fur, Vector3(0.0, 0.58, 0.0), Vector3(1.0, 0.82, 1.35))
+
+    var head_mesh := SphereMesh.new()
+    head_mesh.radius = 0.25
+    head_mesh.height = 0.5
+    _add_animal_part(head_mesh, fur, Vector3(0.0, 0.94, -0.42), Vector3.ONE)
+
+    var ear_mesh := ConeMesh.new()
+    ear_mesh.bottom_radius = 0.09
+    ear_mesh.height = 0.24
+    _add_animal_part(ear_mesh, dark_fur, Vector3(-0.15, 1.17, -0.43), Vector3.ONE)
+    _add_animal_part(ear_mesh, dark_fur, Vector3(0.15, 1.17, -0.43), Vector3.ONE)
+
+    var leg_mesh := CylinderMesh.new()
+    leg_mesh.top_radius = 0.075
+    leg_mesh.bottom_radius = 0.09
+    leg_mesh.height = 0.38
+    for x in [-0.22, 0.22]:
+        for z in [-0.28, 0.30]:
+            _add_animal_part(leg_mesh, dark_fur, Vector3(x, 0.22, z), Vector3.ONE)
+
+    var tail_mesh := CapsuleMesh.new()
+    tail_mesh.radius = 0.075
+    tail_mesh.height = 0.42
+    _add_animal_part(tail_mesh, dark_fur, Vector3(0.0, 0.64, 0.48), Vector3(0.75, 0.75, 1.0))
+
+func _add_animal_part(mesh: Mesh, material: Material, local_position: Vector3, local_scale: Vector3) -> void:
+    var part := MeshInstance3D.new()
+    part.mesh = mesh
+    part.material_override = material
+    part.position = local_position
+    part.scale = local_scale
+    add_child(part)
 
 func offer_food(inventory: WildrootInventory, player: Node3D) -> bool:
     if is_tamed:
