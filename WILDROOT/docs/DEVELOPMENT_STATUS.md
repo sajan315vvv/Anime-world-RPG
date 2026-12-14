@@ -13,7 +13,10 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 - scripts/player_controller.gd — world-aligned movement, facing, jump, sprint and forward resource interaction.
 - scripts/survival_stats.gd — hunger, thirst, health, stamina and temperature values.
 - scripts/inventory_manager.gd — item stacks, slot limits and save-data conversion.
-- scripts/crafting_manager.gd — initial starter recipes.
+- scripts/crafting_manager.gd — starter recipes expanded for tools, building pieces and crop seeds.
+- scripts/farming_manager.gd — starter crop planting, timed growth and harvesting data logic.
+- scripts/pet_companion.gd — peaceful food-based taming and follow behaviour base for future animal scenes.
+- docs/EXPANDED_CONTENT_CATALOG.md — materials, equipment, home building, farming and named pet progression catalogue.
 - scripts/save_manager.gd — local JSON save/load helper.
 - scripts/resource_node.gd — harvestable resource node base; connected to the player inventory.
 - scenes/world_resources.tscn — two trees yielding wood and one stone deposit, with collision shapes and respawn timers.
@@ -33,7 +36,9 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 - Final Rowan and Mira character models, rigs and animations.
 - Production terrain, biome art, vegetation and world streaming.
 - Free-look camera drag, crouch, map and inventory overlay are not implemented yet.
-- Complete building placement and persistence.
+- Actual building placement, collision checks and persistence.
+- Farm plot visuals, watering, crop growth stages and farm UI.
+- Animal models, wildlife spawning, food sources and companion scenes/UI; pet script is not yet connected to an animal scene.
 - NPC dialogue, wildlife AI, combat, dungeons and story chapters.
 - Multiplayer.
 - Android export configuration and release build.
@@ -42,8 +47,8 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 Files have been written to GitHub, but this environment has not run the project in Godot. No claim of successful engine import, runtime testing, Android performance testing or APK generation is made. Validate each milestone in a suitable Godot 4 environment before treating it as working.
 
 ## Next implementation order
-1. Add an inventory/crafting HUD and connect the crafting manager.
-2. Integrate and check the day/night cycle in the main scene.
-3. Add save/load UI and persistence checks.
-4. Build one small terrain region with ground variation, grass and paths.
-5. Add gathering plants and more resource types.
+1. Add a crafting/inventory screen and connect recipe buttons.
+2. Create a farm plot scene and connect planting/harvesting to player interaction.
+3. Create the first pet animal scene and connect food-offer taming.
+4. Integrate the day/night cycle and save/load data for crops and pets.
+5. Build a small forest region with gathering plants, paths and wildlife.
