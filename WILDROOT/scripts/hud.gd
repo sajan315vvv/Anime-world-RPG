@@ -8,11 +8,14 @@ extends CanvasLayer
 @onready var status_label: Label = $MarginContainer/Panel/VBox/Status
 
 var stats: WildrootSurvivalStats
+var inventory: WildrootInventory
+@onready var resources_label: Label = $MarginContainer/Panel/VBox/Resources
 
 func _ready() -> void:
     var player := get_node_or_null("/root/WILDROOT/Player")
     if player:
         stats = player.get_node_or_null("SurvivalStats") as WildrootSurvivalStats
+        inventory = player.get_node_or_null("Inventory") as WildrootInventory
     if stats == null:
         status_label.text = "HUD: player stats not found"
         push_warning("WILDROOT HUD could not find Player/SurvivalStats.")
@@ -26,3 +29,5 @@ func _process(_delta: float) -> void:
     hunger_bar.value = stats.hunger
     thirst_bar.value = stats.thirst
     stamina_bar.value = stats.stamina
+    if is_instance_valid(inventory):
+        resources_label.text = "WOOD: %d   STONE: %d" % [inventory.get_item_count(&"wood"), inventory.get_item_count(&"stone")]
