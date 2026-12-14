@@ -50,6 +50,13 @@ func _physics_process(delta: float) -> void:
     # World-aligned movement keeps controls predictable until a free-look camera is added.
     var forward := Vector3.FORWARD
     var right := Vector3.RIGHT
+    if is_instance_valid(camera):
+        forward = -camera.global_basis.z
+        forward.y = 0.0
+        forward = forward.normalized()
+        right = camera.global_basis.x
+        right.y = 0.0
+        right = right.normalized()
 
     var move_direction := (right * input_vector.x + forward * -input_vector.y).normalized()
     var sprint_active := run_requested or Input.is_action_pressed("sprint")
