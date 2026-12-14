@@ -19,6 +19,7 @@ var inventory_panel: PanelContainer
 var inventory_text: Label
 var craft_panel: PanelContainer
 var craft_status: Label
+var _farm_refresh_elapsed: float = 0.0
 
 const RECIPE_LABELS := {
     &"campfire": "Campfire  |  Wood 5 + Stone 3",
@@ -70,7 +71,12 @@ func _ready() -> void:
         inventory.inventory_changed.connect(_refresh_inventory)
     _refresh_inventory()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+    if is_instance_valid(farm_panel) and farm_panel.visible:
+        _farm_refresh_elapsed += delta
+        if _farm_refresh_elapsed >= 1.0:
+            _farm_refresh_elapsed = 0.0
+            _refresh_farm_plots()
     if not is_instance_valid(stats):
         return
     health_bar.value = stats.health
@@ -177,13 +183,14 @@ func _toggle_inventory() -> void:
     inventory_panel.visible = not inventory_panel.visible
     if inventory_panel.visible:
         craft_panel.visible = false
+        farm_panel.visible = false
         _refresh_inventory()
 
 func _toggle_crafting() -> void:
     craft_panel.visible = not craft_panel.visible
     if craft_panel.visible:
         inventory_panel.visible = false
-
+        farm_panel.visible = false
 
 func _build_farm_panel() -> void:
     farm_panel = PanelContainer.new()
