@@ -19,7 +19,8 @@ const RECIPES := {
     &"wooden_door": {"inputs": {&"wood": 5, &"fiber": 1}, "output": {&"wooden_door": 1}},
     &"farm_plot": {"inputs": {&"wood": 3, &"fiber": 4}, "output": {&"farm_plot": 1}},
     &"wheat_seeds": {"inputs": {&"berry": 2}, "output": {&"wheat_seeds": 3}},
-    &"carrot_seeds": {"inputs": {&"berry": 2}, "output": {&"carrot_seeds": 2}}
+    &"carrot_seeds": {"inputs": {&"berry": 2}, "output": {&"carrot_seeds": 2}},
+    &"berry_seeds": {"inputs": {&"berry": 3}, "output": {&"berry_seeds": 2}}
 }
 
 func craft(recipe_id: StringName, inventory: WildrootInventory) -> bool:
