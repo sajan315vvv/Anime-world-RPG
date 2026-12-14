@@ -16,7 +16,26 @@ var is_tamed: bool = false
 var pet_owner: Node3D
 
 func _ready() -> void:
+    add_to_group("wildroot_pets")
     _create_placeholder_animal()
+
+func get_save_data() -> Dictionary:
+    return {
+        "pet_id": String(pet_id),
+        "is_tamed": is_tamed,
+        "position": [global_position.x, global_position.y, global_position.z],
+        "rotation_y": rotation.y
+    }
+
+func load_save_data(data: Dictionary, player: Node3D) -> void:
+    if StringName(data.get("pet_id", "")) != pet_id:
+        return
+    var saved_position: Array = data.get("position", [])
+    if saved_position.size() == 3:
+        global_position = Vector3(float(saved_position[0]), float(saved_position[1]), float(saved_position[2]))
+    rotation.y = float(data.get("rotation_y", rotation.y))
+    is_tamed = bool(data.get("is_tamed", false))
+    pet_owner = player if is_tamed and is_instance_valid(player) else null
 
 func _create_placeholder_animal() -> void:
     var body_color := Color(0.42, 0.44, 0.48)
@@ -28,14 +47,12 @@ func _create_placeholder_animal() -> void:
         body_color = Color(0.78, 0.72, 0.60)
     elif pet_id == &"forest_deer":
         body_color = Color(0.48, 0.30, 0.16)
-
     var fur := StandardMaterial3D.new()
     fur.albedo_color = body_color
     fur.roughness = 0.95
     var dark_fur := StandardMaterial3D.new()
     dark_fur.albedo_color = body_color.darkened(0.28)
     dark_fur.roughness = 0.95
-
     var collision := CollisionShape3D.new()
     var capsule_shape := CapsuleShape3D.new()
     capsule_shape.radius = 0.45
@@ -43,25 +60,20 @@ func _create_placeholder_animal() -> void:
     collision.shape = capsule_shape
     collision.position.y = 0.8
     add_child(collision)
-
     var body_mesh := CapsuleMesh.new()
     body_mesh.radius = 0.38
     body_mesh.height = 0.95
     _add_animal_part(body_mesh, fur, Vector3(0.0, 0.58, 0.0), Vector3(1.0, 0.82, 1.35))
-
     var head_mesh := SphereMesh.new()
     head_mesh.radius = 0.25
     head_mesh.height = 0.5
     _add_animal_part(head_mesh, fur, Vector3(0.0, 0.94, -0.42), Vector3.ONE)
-
-    # CylinderMesh is available in Godot 4.3; scale it into short pointed-looking ears.
     var ear_mesh := CylinderMesh.new()
     ear_mesh.top_radius = 0.015
     ear_mesh.bottom_radius = 0.09
     ear_mesh.height = 0.24
     _add_animal_part(ear_mesh, dark_fur, Vector3(-0.15, 1.17, -0.43), Vector3.ONE)
     _add_animal_part(ear_mesh, dark_fur, Vector3(0.15, 1.17, -0.43), Vector3.ONE)
-
     var leg_mesh := CylinderMesh.new()
     leg_mesh.top_radius = 0.075
     leg_mesh.bottom_radius = 0.09
@@ -69,7 +81,6 @@ func _create_placeholder_animal() -> void:
     for x in [-0.22, 0.22]:
         for z in [-0.28, 0.30]:
             _add_animal_part(leg_mesh, dark_fur, Vector3(x, 0.22, z), Vector3.ONE)
-
     var tail_mesh := CapsuleMesh.new()
     tail_mesh.radius = 0.075
     tail_mesh.height = 0.42
@@ -109,7 +120,6 @@ func _physics_process(delta: float) -> void:
             velocity.y -= float(ProjectSettings.get_setting("physics/3d/default_gravity")) * delta
         move_and_slide()
         return
-
     var offset := pet_owner.global_position - global_position
     offset.y = 0.0
     if offset.length() > follow_distance:
@@ -120,7 +130,6 @@ func _physics_process(delta: float) -> void:
     else:
         velocity.x = move_toward(velocity.x, 0.0, follow_speed * delta)
         velocity.z = move_toward(velocity.z, 0.0, follow_speed * delta)
-
     if not is_on_floor():
         velocity.y -= float(ProjectSettings.get_setting("physics/3d/default_gravity")) * delta
     move_and_slide()
