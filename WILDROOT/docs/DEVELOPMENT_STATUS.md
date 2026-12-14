@@ -5,7 +5,7 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 
 ## Existing foundation
 - project.godot — project settings and keyboard input actions.
-- scenes/main.tscn — starter test scene with ground, player, HUD, touch controls and resource instances.
+- scenes/main.tscn — starter test scene with ground, player, inventory/crafting/farming HUD, touch controls, resource instances and three starter companion animals.
 - scripts/game_manager.gd — basic game state placeholder.
 
 ## Player and core systems
@@ -13,9 +13,9 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 - scripts/player_controller.gd — world-aligned movement, facing, jump, sprint and forward resource interaction.
 - scripts/survival_stats.gd — hunger, thirst, health, stamina and temperature values.
 - scripts/inventory_manager.gd — item stacks, slot limits and save-data conversion.
-- scripts/crafting_manager.gd — starter recipes expanded for tools, building pieces and crop seeds.
-- scripts/farming_manager.gd — starter crop planting, timed growth and harvesting data logic; HUD exposes planting/harvesting controls and spawns visible low-poly farm plots.
-- scripts/pet_companion.gd — low-poly animal placeholder visuals, collision, peaceful food-based taming and follow behaviour; five species scenes define different preferred foods and taming amounts.
+- scripts/crafting_manager.gd — 15 starter recipes for tools, weapons, building pieces and crop seeds; HUD buttons are connected.
+- scripts/farming_manager.gd and scenes/farm_plot.tscn — timed crop planting/harvesting, simple low-poly farm visuals and HUD controls; plots currently auto-place near the player.
+- scripts/pet_companion.gd and scenes/pets/ — five low-poly placeholder pet species with individual food requirements; wolf, village dog and fox spawn in the starter area, and player interaction offers their preferred food.
 - docs/EXPANDED_CONTENT_CATALOG.md — materials, equipment, home building, farming and named pet progression catalogue.
 - docs/ITEMS_AND_RESOURCES.md — expanded stable IDs for seeds, crops, ores, processed materials and food.
 - scripts/save_manager.gd — local JSON save/load helper.
