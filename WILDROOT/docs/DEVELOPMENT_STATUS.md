@@ -38,7 +38,7 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 - `scenes/forest_region.tscn` and `scripts/forest_region.gd` add the first 256 m × 256 m forest dressing pass: batched low-poly tree trunks/canopies, shrubs and rocks, with the start area and a central lane kept open. These are procedural placeholder visuals, not final art; the wider 4 km × 4 km world, collision on decorative vegetation, biome streaming and finished terrain remain future work.
 - Save/Load buttons are connected to the HUD. Local JSON save data includes player position, survival values, inventory, planted crop data, tamed companion state/position, and each registered harvestable resource node's remaining quantity. Restore uses the scene node paths, so changing the saved scene hierarchy may require a save migration. Day/night time and resource respawn countdowns are not persisted.
 - HUD now has a PETS roster panel listing each registered animal as WILD or YOUR COMPANION, showing its preferred food or approximate distance from the player. It refreshes while open. This is a basic roster, not a pet command/management system.
-- Harvestable resource nodes now hide their mesh and disable their collision when depleted, then restore both after their configured respawn delay. Save restoration also reapplies the depleted/visible state.
+- Harvestable resource nodes now hide their mesh and disable their collision when depleted, then restore both after their configured respawn delay. Save restoration also reapplies the depleted/visible state. Each successful harvest emits a signal, and the HUD status line reports the collected amount, remaining amount, depletion and regrowth.
 - `scripts/cooking_manager.gd` — starter cooking recipes require a crafted Campfire item; cooked berries, roasted carrots and trail porridge can be eaten to restore hunger. Cooking panel is connected to the HUD. This is a prototype inventory-based cooking loop; a placed fire and cooking animation are not included.
 
 ## Not implemented yet
@@ -53,7 +53,7 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 - Android export configuration and release build.
 
 ## Verification status
-The latest recorded GitHub Actions run imported the project and completed the Godot 4.3 Web export successfully. Its separate GitHub Pages deployment step failed, so there is no verified live play link from that run. CI export success does not prove on-device gameplay, touch behavior, save/load runtime correctness, Android performance or APK generation. The newest save changes still need a fresh CI run and in-game testing.
+The latest recorded completed GitHub Actions run imported the project and completed the Godot 4.3 Web export successfully. Its separate GitHub Pages deployment step failed with HTTP 404 because GitHub Pages is not enabled/configured for the repository, so there is no verified live play link from that run. A newer run for resource HUD feedback is pending; check it before treating that change as CI-verified. CI export success does not prove on-device gameplay, touch behavior, save/load runtime correctness, Android performance or APK generation. The newest save changes still need a fresh CI run and in-game testing.
 
 ## Next implementation order
 1. Verify pet/resource save-load changes, resource visuals and roster UI in CI and in a running Godot build.
