@@ -48,8 +48,8 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 Files have been written to GitHub, but this environment has not run the project in Godot. No claim of successful engine import, runtime testing, Android performance testing or APK generation is made. Validate each milestone in a suitable Godot 4 environment before treating it as working.
 
 ## Next implementation order
-1. Add a crafting/inventory screen and connect recipe buttons.
-2. Create a farm plot scene and connect planting/harvesting to player interaction.
-3. Create the first pet animal scene and connect food-offer taming.
-4. Integrate the day/night cycle and save/load data for crops and pets.
-5. Build a small forest region with gathering plants, paths and wildlife.
+1. Add food gathering and cooking so every starter pet can be tamed through normal play.
+2. Add save/load for crop plots and tamed companions.
+3. Build a small forest region with paths, plants, rocks and peaceful wildlife.
+4. Add visible construction previews and placeable home pieces.
+5. Improve character models, animations and camera controls.
