@@ -5,17 +5,18 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 
 ## Existing foundation
 - project.godot — project settings and keyboard input actions.
-- scenes/main.tscn — early main scene with a simple ground plane and light.
+- scenes/main.tscn — starter test scene with ground, player, HUD, touch controls and resource instances.
 - scripts/game_manager.gd — basic game state placeholder.
 
 ## Player and core systems
 - scenes/player.tscn — reusable capsule placeholder player, camera, survival and inventory nodes.
-- scripts/player_controller.gd — keyboard movement, jump and sprint logic.
+- scripts/player_controller.gd — world-aligned movement, facing, jump, sprint and forward resource interaction.
 - scripts/survival_stats.gd — hunger, thirst, health, stamina and temperature values.
 - scripts/inventory_manager.gd — item stacks, slot limits and save-data conversion.
 - scripts/crafting_manager.gd — initial starter recipes.
 - scripts/save_manager.gd — local JSON save/load helper.
-- scripts/resource_node.gd — harvestable resource node base.
+- scripts/resource_node.gd — harvestable resource node base; connected to the player inventory.
+- scenes/world_resources.tscn — two trees yielding wood and one stone deposit, with collision shapes and respawn timers.
 - scripts/world_interactable.gd — reusable interaction base.
 - scripts/day_night_cycle.gd — basic time and sun-light cycle.
 - scripts/quest_manager.gd — starter quest progress tracking.
@@ -31,7 +32,7 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 ## Not implemented yet
 - Final Rowan and Mira character models, rigs and animations.
 - Production terrain, biome art, vegetation and world streaming.
-- Mobile virtual joystick and touch HUD scenes.
+- Free-look camera drag, crouch, map and inventory overlay are not implemented yet.
 - Complete building placement and persistence.
 - NPC dialogue, wildlife AI, combat, dungeons and story chapters.
 - Multiplayer.
