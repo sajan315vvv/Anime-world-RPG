@@ -15,7 +15,7 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 - scripts/inventory_manager.gd — item stacks, slot limits and save-data conversion.
 - scripts/crafting_manager.gd — starter recipes expanded for tools, building pieces and crop seeds.
 - scripts/farming_manager.gd — starter crop planting, timed growth and harvesting data logic; HUD exposes planting/harvesting controls and spawns visible low-poly farm plots.
-- scripts/pet_companion.gd — peaceful food-based taming and follow behaviour base for future animal scenes.
+- scripts/pet_companion.gd — low-poly animal placeholder visuals, collision, peaceful food-based taming and follow behaviour; five species scenes define different preferred foods and taming amounts.
 - docs/EXPANDED_CONTENT_CATALOG.md — materials, equipment, home building, farming and named pet progression catalogue.
 - docs/ITEMS_AND_RESOURCES.md — expanded stable IDs for seeds, crops, ores, processed materials and food.
 - scripts/save_manager.gd — local JSON save/load helper.
@@ -39,7 +39,7 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 - Free-look camera drag, crouch, map and inventory overlay are not implemented yet.
 - Actual building placement, collision checks and persistence.
 - Watering, farm-state save/load and final crop art. Farm plots now appear as simple low-poly soil patches with placeholder crop meshes; plot placement is automatic in a small grid near the player, not a free-placement building tool.
-- Animal models, wildlife spawning, food sources and companion scenes/UI; pet script is not yet connected to an animal scene.
+- Final animal models/animations, wildlife AI and spawning ecology, food acquisition for every pet type, pet roster UI and companion save/load. Starter wolf, dog and fox placeholder scenes spawn in the test area; interaction can tame them when the required food is available. Mountain dog and deer scenes are prepared for later regions.
 - NPC dialogue, wildlife AI, combat, dungeons and story chapters.
 - Multiplayer.
 - Android export configuration and release build.
