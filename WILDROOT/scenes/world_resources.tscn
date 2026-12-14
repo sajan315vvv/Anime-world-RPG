@@ -1,0 +1,75 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/resource_node.gd" id="1_resource"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_trunk"]
+top_radius = 0.22
+bottom_radius = 0.32
+height = 1.8
+[sub_resource type="SphereMesh" id="SphereMesh_leaves"]
+radius = 1.0
+height = 2.0
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_tree"]
+radius = 0.48
+height = 2.4
+[sub_resource type="SphereShape3D" id="SphereShape3D_rock"]
+radius = 0.72
+
+[node name="WorldResources" type="Node3D"]
+
+[node name="OakTree" type="StaticBody3D" parent="."]
+position = Vector3(0, 0, 1.55)
+script = ExtResource("1_resource")
+resource_id = &"wood"
+amount_available = 8
+amount_per_harvest = 2
+respawn_seconds = 120.0
+
+[node name="Trunk" type="MeshInstance3D" parent="OakTree"]
+position = Vector3(0, 0.9, 0)
+mesh = SubResource("CylinderMesh_trunk")
+
+[node name="Leaves" type="MeshInstance3D" parent="OakTree"]
+position = Vector3(0, 2.25, 0)
+mesh = SubResource("SphereMesh_leaves")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="OakTree"]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("CapsuleShape3D_tree")
+
+[node name="StoneDeposit" type="StaticBody3D" parent="."]
+position = Vector3(-3.0, 0, -3.0)
+script = ExtResource("1_resource")
+resource_id = &"stone"
+amount_available = 6
+amount_per_harvest = 1
+respawn_seconds = 180.0
+
+[node name="RockMesh" type="MeshInstance3D" parent="StoneDeposit"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("SphereMesh_leaves")
+scale = Vector3(0.8, 0.65, 0.75)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StoneDeposit"]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("SphereShape3D_rock")
+
+[node name="SecondTree" type="StaticBody3D" parent="."]
+position = Vector3(3.0, 0, -4.0)
+script = ExtResource("1_resource")
+resource_id = &"wood"
+amount_available = 8
+amount_per_harvest = 2
+respawn_seconds = 120.0
+
+[node name="Trunk" type="MeshInstance3D" parent="SecondTree"]
+position = Vector3(0, 0.9, 0)
+mesh = SubResource("CylinderMesh_trunk")
+
+[node name="Leaves" type="MeshInstance3D" parent="SecondTree"]
+position = Vector3(0, 2.25, 0)
+mesh = SubResource("SphereMesh_leaves")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SecondTree"]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("CapsuleShape3D_tree")
