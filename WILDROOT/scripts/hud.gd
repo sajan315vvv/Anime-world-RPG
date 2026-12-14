@@ -93,6 +93,7 @@ func _ready() -> void:
     _build_cooking_panel()
     _build_farm_panel()
     _build_pet_panel()
+    _connect_resource_feedback()
     if is_instance_valid(inventory):
         inventory.inventory_changed.connect(_refresh_inventory)
     _refresh_inventory()
@@ -518,6 +519,31 @@ func _on_crafting_succeeded(recipe_id: StringName) -> void:
 
 func _on_crafting_failed(_recipe_id: StringName, reason: String) -> void:
     craft_status.text = reason
+
+func _connect_resource_feedback() -> void:
+    for node in get_tree().get_nodes_in_group("wildroot_resources"):
+        if not node is WildrootResourceNode:
+            continue
+        var resource := node as WildrootResourceNode
+        if not resource.resource_harvested.is_connected(_on_resource_harvested):
+            resource.resource_harvested.connect(_on_resource_harvested)
+        if not resource.resource_depleted.is_connected(_on_resource_depleted):
+            resource.resource_depleted.connect(_on_resource_depleted)
+        if not resource.resource_respawned.is_connected(_on_resource_respawned):
+            resource.resource_respawned.connect(_on_resource_respawned)
+
+func _on_resource_harvested(resource_id: StringName, amount: int, remaining: int) -> void:
+    status_label.text = "Collected %d %s  |  %d left" % [
+        amount,
+        String(resource_id).replace("_", " "),
+        remaining
+    ]
+
+func _on_resource_depleted(resource_id: StringName) -> void:
+    status_label.text = "%s depleted. It may return later." % String(resource_id).replace("_", " ").capitalize()
+
+func _on_resource_respawned(resource_id: StringName) -> void:
+    status_label.text = "%s has regrown." % String(resource_id).replace("_", " ").capitalize()
 
 func _build_pet_panel() -> void:
     pet_panel = PanelContainer.new()
