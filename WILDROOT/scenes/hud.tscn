@@ -1,0 +1,54 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = -18.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="MarginContainer"]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+
+[node name="VBox" type="VBoxContainer" parent="MarginContainer/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Status" type="Label" parent="MarginContainer/Panel/VBox"]
+layout_mode = 2
+text = "SURVIVAL STATUS"
+
+[node name="Health" type="ProgressBar" parent="MarginContainer/Panel/VBox"]
+custom_minimum_size = Vector2(220, 14)
+layout_mode = 2
+show_percentage = false
+value = 100.0
+
+[node name="Hunger" type="ProgressBar" parent="MarginContainer/Panel/VBox"]
+custom_minimum_size = Vector2(220, 14)
+layout_mode = 2
+show_percentage = false
+value = 100.0
+
+[node name="Thirst" type="ProgressBar" parent="MarginContainer/Panel/VBox"]
+custom_minimum_size = Vector2(220, 14)
+layout_mode = 2
+show_percentage = false
+value = 100.0
+
+[node name="Stamina" type="ProgressBar" parent="MarginContainer/Panel/VBox"]
+custom_minimum_size = Vector2(220, 14)
+layout_mode = 2
+show_percentage = false
+value = 100.0
