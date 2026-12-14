@@ -77,6 +77,7 @@ func _ready() -> void:
     add_child(cooking_manager)
     cooking_manager.cooking_succeeded.connect(_on_cooking_succeeded)
     cooking_manager.cooking_failed.connect(_on_cooking_failed)
+    cooking_manager.food_eaten.connect(_on_food_eaten)
     _build_cooking_panel()
     _build_farm_panel()
     if is_instance_valid(inventory):
