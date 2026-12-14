@@ -64,7 +64,7 @@ func _physics_process(delta: float) -> void:
     velocity.z = move_toward(velocity.z, target_velocity.z, acceleration * delta)
 
     if move_direction.length_squared() > 0.001:
-        var target_angle := atan2(move_direction.x, move_direction.z)
+        var target_angle := atan2(-move_direction.x, -move_direction.z)
         rotation.y = lerp_angle(rotation.y, target_angle, rotation_speed * delta)
 
     move_and_slide()
@@ -75,8 +75,8 @@ func _physics_process(delta: float) -> void:
 func _try_interact() -> void:
     if not is_instance_valid(camera) or not is_instance_valid(inventory):
         return
-    var ray_start := camera.global_position
-    var ray_end := ray_start + (-camera.global_basis.z * 3.0)
+    var ray_start := global_position + Vector3.UP * 1.25
+    var ray_end := ray_start + (-global_basis.z * 3.0)
     var query := PhysicsRayQueryParameters3D.create(ray_start, ray_end)
     query.exclude = [get_rid()]
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
