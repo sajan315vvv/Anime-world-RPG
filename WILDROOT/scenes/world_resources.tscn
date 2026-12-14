@@ -73,3 +73,37 @@ mesh = SubResource("SphereMesh_leaves")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="SecondTree"]
 position = Vector3(0, 1.2, 0)
 shape = SubResource("CapsuleShape3D_tree")
+
+[node name="BerryBush" type="StaticBody3D" parent="."]
+position = Vector3(2.0, 0, -2.0)
+script = ExtResource("1_resource")
+resource_id = &"berry"
+amount_available = 6
+amount_per_harvest = 2
+respawn_seconds = 90.0
+
+[node name="BushMesh" type="MeshInstance3D" parent="BerryBush"]
+position = Vector3(0, 0.65, 0)
+mesh = SubResource("SphereMesh_leaves")
+scale = Vector3(0.7, 0.55, 0.7)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BerryBush"]
+position = Vector3(0, 0.65, 0)
+shape = SubResource("SphereShape3D_rock")
+
+[node name="FiberPlant" type="StaticBody3D" parent="."]
+position = Vector3(-1.8, 0, -1.5)
+script = ExtResource("1_resource")
+resource_id = &"fiber"
+amount_available = 8
+amount_per_harvest = 2
+respawn_seconds = 75.0
+
+[node name="PlantMesh" type="MeshInstance3D" parent="FiberPlant"]
+position = Vector3(0, 0.45, 0)
+mesh = SubResource("CylinderMesh_trunk")
+scale = Vector3(0.8, 0.5, 0.8)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FiberPlant"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("SphereShape3D_rock")
