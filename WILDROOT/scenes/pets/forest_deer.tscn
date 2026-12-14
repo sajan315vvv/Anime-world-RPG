@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/pet_companion.gd" id="1_pet"]
+
+[node name="ForestDeer" type="CharacterBody3D"]
+script = ExtResource("1_pet")
+pet_id = &"forest_deer"
+display_name = "Forest Deer"
+preferred_food = &"berry"
+food_required = 5
