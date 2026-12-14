@@ -1,6 +1,7 @@
 extends StaticBody3D
 class_name WildrootResourceNode
 
+signal resource_harvested(resource_id: StringName, amount: int, remaining: int)
 signal resource_depleted(resource_id: StringName)
 signal resource_respawned(resource_id: StringName)
 
@@ -46,6 +47,7 @@ func harvest(inventory: WildrootInventory) -> int:
     if not inventory.add_item(resource_id, quantity):
         return 0
     _remaining -= quantity
+    resource_harvested.emit(resource_id, quantity, _remaining)
     if _remaining <= 0:
         _depleted = true
         _set_resource_visible(false)
