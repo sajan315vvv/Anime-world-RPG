@@ -1,9 +1,10 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/game_manager.gd" id="1_manager"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="3_hud"]
 [ext_resource type="PackedScene" path="res://scenes/touch_controls.tscn" id="4_touch"]
+[ext_resource type="PackedScene" path="res://scenes/world_resources.tscn" id="5_resources"]
 
 [sub_resource type="Environment" id="Environment_world"]
 background_mode = 1
@@ -42,3 +43,5 @@ shape = SubResource("BoxShape3D_ground")
 [node name="HUD" parent="." instance=ExtResource("3_hud")]
 
 [node name="TouchControls" parent="." instance=ExtResource("4_touch")]
+
+[node name="WorldResources" parent="." instance=ExtResource("5_resources")]
