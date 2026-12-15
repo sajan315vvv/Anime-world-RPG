@@ -13,6 +13,138 @@ const PIECES := {
 }
 
 var placed_count: int = 0
+var preview_item: StringName = &""
+var preview_player: Node3D
+var preview_inventory: WildrootInventory
+var preview_body: MeshInstance3D
+var preview_material: StandardMaterial3D
+var preview_valid: bool = false
+var preview_position: Vector3 = Vector3.ZERO
+
+func _process(_delta: float) -> void:
+    if preview_item != &"" and is_instance_valid(preview_player):
+        _update_preview()
+
+func start_preview(item_id: StringName, inventory: WildrootInventory, player: Node3D) -> bool:
+    cancel_preview()
+    if not PIECES.has(item_id):
+        placement_failed.emit(item_id, "This item cannot be placed.")
+        return false
+    if not is_instance_valid(inventory) or not is_instance_valid(player):
+        placement_failed.emit(item_id, "Player or inventory is unavailable.")
+        return false
+    if not inventory.has_item(item_id, 1):
+        placement_failed.emit(item_id, "Craft this building piece first.")
+        return false
+
+    preview_item = item_id
+    preview_inventory = inventory
+    preview_player = player
+    var world := player.get_parent()
+    if not is_instance_valid(world):
+        cancel_preview()
+        placement_failed.emit(item_id, "World is unavailable.")
+        return false
+
+    preview_body = MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    mesh.size = PIECES[item_id]["size"]
+    preview_body.mesh = mesh
+    preview_material = StandardMaterial3D.new()
+    preview_material.albedo_color = Color(0.2, 0.9, 0.35, 0.42)
+    preview_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    preview_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    preview_body.material_override = preview_material
+    world.add_child(preview_body)
+    _update_preview()
+    return true
+
+func _update_preview() -> void:
+    if not is_instance_valid(preview_body) or not is_instance_valid(preview_player):
+        return
+    var data: Dictionary = PIECES[preview_item]
+    var forward := -preview_player.global_basis.z
+    forward.y = 0.0
+    if forward.length_squared() < 0.001:
+        forward = Vector3.FORWARD
+    forward = forward.normalized()
+    var candidate := preview_player.global_position + forward * 5.0
+    candidate.x = snappedf(candidate.x, 2.0)
+    candidate.z = snappedf(candidate.z, 2.0)
+
+    var space := preview_player.get_world_3d().direct_space_state
+    var ray := PhysicsRayQueryParameters3D.create(
+        candidate + Vector3.UP * 20.0,
+        candidate - Vector3.UP * 30.0
+    )
+    ray.exclude = [preview_player.get_rid()]
+    var hit := space.intersect_ray(ray)
+    if hit.is_empty():
+        preview_valid = false
+        preview_body.visible = false
+        return
+
+    var half_height := float(data["size"].y) * 0.5
+    preview_position = Vector3(candidate.x, float(hit.position.y) + half_height, candidate.z)
+    preview_body.global_position = preview_position
+    preview_body.rotation.y = preview_player.rotation.y
+    preview_body.visible = true
+
+    var check_shape := BoxShape3D.new()
+    check_shape.size = Vector3(
+        maxf(0.1, float(data["size"].x) - 0.18),
+        maxf(0.1, float(data["size"].y) - 0.18),
+        maxf(0.1, float(data["size"].z) - 0.18)
+    )
+    var query := PhysicsShapeQueryParameters3D.new()
+    query.shape = check_shape
+    query.transform = Transform3D(Basis().rotated(Vector3.UP, preview_player.rotation.y),
+        preview_position + Vector3.UP * 0.10)
+    query.exclude = [preview_player.get_rid()]
+    query.collide_with_areas = false
+    query.collide_with_bodies = true
+    var overlaps := space.intersect_shape(query, 1)
+    preview_valid = overlaps.is_empty()
+    preview_material.albedo_color = Color(0.2, 0.9, 0.35, 0.42) if preview_valid else Color(0.95, 0.16, 0.12, 0.48)
+
+func confirm_preview() -> bool:
+    if preview_item == &"":
+        placement_failed.emit(&"", "Choose a building piece first.")
+        return false
+    _update_preview()
+    if not preview_valid:
+        placement_failed.emit(preview_item, "Cannot build here. Move to clear, flat ground.")
+        return false
+    if not is_instance_valid(preview_inventory) or not preview_inventory.has_item(preview_item, 1):
+        placement_failed.emit(preview_item, "Building item is missing from inventory.")
+        cancel_preview()
+        return false
+
+    var item_id := preview_item
+    var world := preview_player.get_parent()
+    var body := _create_piece(item_id)
+    world.add_child(body)
+    body.global_position = preview_position
+    body.rotation.y = preview_player.rotation.y
+    if not preview_inventory.remove_item(item_id, 1):
+        body.queue_free()
+        placement_failed.emit(item_id, "Could not use the building item.")
+        cancel_preview()
+        return false
+    placed_count += 1
+    piece_placed.emit(item_id, body.global_position)
+    cancel_preview()
+    return true
+
+func cancel_preview() -> void:
+    if is_instance_valid(preview_body):
+        preview_body.queue_free()
+    preview_body = null
+    preview_material = null
+    preview_item = &""
+    preview_player = null
+    preview_inventory = null
+    preview_valid = false
 
 func get_save_data() -> Dictionary:
     var saved: Array[Dictionary] = []
@@ -28,6 +160,7 @@ func get_save_data() -> Dictionary:
     return {"pieces": saved}
 
 func load_save_data(data: Dictionary) -> void:
+    cancel_preview()
     for node in get_tree().get_nodes_in_group("wildroot_built_pieces"):
         if is_instance_valid(node):
             node.queue_free()
@@ -41,47 +174,10 @@ func load_save_data(data: Dictionary) -> void:
         if not PIECES.has(item_id) or pos.size() != 3:
             continue
         var body := _create_piece(item_id)
-        body.position = Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
-        body.rotation.y = float(entry.get("rotation_y", 0.0))
         get_tree().current_scene.add_child(body)
+        body.global_position = Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
+        body.rotation.y = float(entry.get("rotation_y", 0.0))
         placed_count += 1
-
-func place_piece(item_id: StringName, inventory: WildrootInventory, player: Node3D) -> bool:
-    if not PIECES.has(item_id):
-        placement_failed.emit(item_id, "This item cannot be placed.")
-        return false
-    if not is_instance_valid(inventory) or not is_instance_valid(player):
-        placement_failed.emit(item_id, "Player or inventory is unavailable.")
-        return false
-    if not inventory.has_item(item_id, 1):
-        placement_failed.emit(item_id, "Craft this building piece first.")
-        return false
-
-    var data: Dictionary = PIECES[item_id]
-    var forward := -player.global_basis.z
-    forward.y = 0.0
-    forward = forward.normalized()
-    var target := player.global_position + forward * 5.0
-    target.x = snappedf(target.x, 2.0)
-    target.z = snappedf(target.z, 2.0)
-
-    var world := player.get_parent()
-    if not is_instance_valid(world):
-        placement_failed.emit(item_id, "World is unavailable.")
-        return false
-
-    var body := _create_piece(item_id)
-    body.position = Vector3(target.x, float(data["size"].y) * 0.5, target.z)
-    body.rotation.y = player.rotation.y
-    world.add_child(body)
-    if not inventory.remove_item(item_id, 1):
-        body.queue_free()
-        placement_failed.emit(item_id, "Could not use the building item.")
-        return false
-    placed_count += 1
-    piece_placed.emit(item_id, body.global_position)
-    return true
-
 
 func _create_piece(item_id: StringName) -> StaticBody3D:
     var data: Dictionary = PIECES[item_id]
