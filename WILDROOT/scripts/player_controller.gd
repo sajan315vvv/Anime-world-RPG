@@ -16,6 +16,8 @@ class_name WildrootPlayerController
 @export var camera_pivot: Node3D
 @export var camera: Camera3D
 
+signal interaction_feedback(message: String)
+
 var gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 var run_requested: bool = false
 var movement_enabled: bool = true
@@ -95,15 +97,15 @@ func _try_interact() -> void:
     if target is WildrootResourceNode:
         var collected := (target as WildrootResourceNode).harvest(inventory)
         if collected > 0:
-            print("Collected %d %s" % [collected, (target as WildrootResourceNode).resource_id])
+            interaction_feedback.emit("Collected %d %s." % [collected, String((target as WildrootResourceNode).resource_id).replace("_", " ")])
         else:
-            print("Cannot collect: inventory full, depleted, or tool missing.")
+            interaction_feedback.emit("Cannot collect: check inventory, resource, or required tool.")
     elif target is WildrootPetCompanion:
         var pet := target as WildrootPetCompanion
         if pet.offer_food(inventory, self):
-            print("%s is now your companion!" % pet.display_name)
+            interaction_feedback.emit("%s is now your companion!" % pet.display_name)
         else:
-            print("Offer %d %s to tame %s." % [
+            interaction_feedback.emit("Offer %d %s to tame %s." % [
                 pet.food_required, String(pet.preferred_food).replace("_", " "), pet.display_name
             ])
 
