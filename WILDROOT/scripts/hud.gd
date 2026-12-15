@@ -51,6 +51,7 @@ const RECIPE_LABELS := {
     &"wooden_spear": "Wooden Spear  |  Wood 4 + Fiber 2",
     &"simple_bow": "Simple Bow  |  Wood 5 + Fiber 4",
     &"wooden_wall": "Wood Wall  |  Wood 6",
+    &"wooden_window": "Wood Window Frame  |  Wood 7 + Fiber 2",
     &"wooden_floor": "Wood Floor  |  Wood 4",
     &"wooden_door": "Wood Door  |  Wood 5 + Fiber 1",
     &"wooden_roof": "Wood Roof  |  Wood 8 + Fiber 2",
@@ -809,6 +810,7 @@ func _build_build_panel() -> void:
     var pieces := [
         [&"wooden_floor", "Place Wooden Floor"],
         [&"wooden_wall", "Place Wooden Wall"],
+        [&"wooden_window", "Place Wooden Window Frame"],
         [&"wooden_door", "Place Wooden Door"],
         [&"wooden_roof", "Place Wooden Roof"],
         [&"basic_shelter", "Place Basic Shelter"],
