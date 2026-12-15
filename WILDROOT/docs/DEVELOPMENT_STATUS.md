@@ -81,3 +81,8 @@ The latest recorded completed GitHub Actions run before the current animal-wande
 - Moved DISMANTLE NEAREST from the Inventory panel into HOME BUILDING so its status feedback is visible in the correct panel.
 - Placement preview still uses a simple full-size translucent box for the door frame; visual preview does not yet match the final three-piece frame.
 - No in-game runtime validation has been performed yet.
+
+### Wooden window frame prototype
+- Added craftable wooden_window frame: 4m wide, 3m high, using two vertical posts plus top and bottom rails; center remains open as a window aperture.
+- Added snapping to nearby wooden floor perimeter, a crafting recipe (7 wood + 2 fiber), HOME BUILDING placement entry, and partial dismantle refund (3 wood).
+- Preview remains a simple full rectangular placeholder and does not yet match the four-piece frame. No Godot runtime or phone validation has been performed.
