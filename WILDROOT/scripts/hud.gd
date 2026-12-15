@@ -793,7 +793,7 @@ func _build_build_panel() -> void:
     build_panel.name = "BuildingPanel"
     build_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
     build_panel.position = Vector2(-310.0, 68.0)
-    build_panel.size = Vector2(292.0, 420.0)
+    build_panel.size = Vector2(292.0, 560.0)
     build_panel.visible = false
     add_child(build_panel)
 
@@ -806,6 +806,16 @@ func _build_build_panel() -> void:
     build_status.text = "Craft a piece, then place it in front of you."
     build_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     box.add_child(build_status)
+
+    var scroll := ScrollContainer.new()
+    scroll.name = "BuildingOptionsScroll"
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    scroll.custom_minimum_size.y = 430.0
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    box.add_child(scroll)
+    var options_box := VBoxContainer.new()
+    options_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    scroll.add_child(options_box)
 
     var pieces := [
         [&"wooden_floor", "Place Wooden Floor"],
@@ -822,36 +832,36 @@ func _build_build_panel() -> void:
         piece_button.custom_minimum_size.y = 38.0
         piece_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         piece_button.pressed.connect(_place_building_piece.bind(entry[0]))
-        box.add_child(piece_button)
+        options_box.add_child(piece_button)
 
 
     var dismantle_button := Button.new()
     dismantle_button.text = "DISMANTLE NEAREST"
     dismantle_button.custom_minimum_size.y = 36.0
     dismantle_button.pressed.connect(_dismantle_nearest_building)
-    box.add_child(dismantle_button)
+    options_box.add_child(dismantle_button)
 
     var storage_button := Button.new()
     storage_button.text = "OPEN NEARBY CHEST"
     storage_button.custom_minimum_size.y = 42.0
     storage_button.pressed.connect(_open_nearby_chest)
-    box.add_child(storage_button)
+    options_box.add_child(storage_button)
 
     var rotate_button := Button.new()
     rotate_button.text = "ROTATE 90°"
     rotate_button.pressed.connect(_rotate_building_preview)
-    box.add_child(rotate_button)
+    options_box.add_child(rotate_button)
 
     var confirm_button := Button.new()
     confirm_button.text = "CONFIRM PLACEMENT"
     confirm_button.custom_minimum_size.y = 42.0
     confirm_button.pressed.connect(_confirm_building_piece)
-    box.add_child(confirm_button)
+    options_box.add_child(confirm_button)
 
     var cancel_button := Button.new()
     cancel_button.text = "CANCEL PREVIEW"
     cancel_button.pressed.connect(_cancel_building_preview)
-    box.add_child(cancel_button)
+    options_box.add_child(cancel_button)
 
     var close_button := Button.new()
     close_button.text = "CLOSE"
@@ -859,7 +869,7 @@ func _build_build_panel() -> void:
         _cancel_building_preview()
         build_panel.visible = false
     )
-    box.add_child(close_button)
+    options_box.add_child(close_button)
 
 func _toggle_building() -> void:
     build_panel.visible = not build_panel.visible
