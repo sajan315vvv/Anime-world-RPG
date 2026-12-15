@@ -9,6 +9,7 @@ const PIECES := {
     &"wooden_floor": {"size": Vector3(4.0, 0.22, 4.0), "color": Color(0.43, 0.27, 0.13)},
     &"wooden_wall": {"size": Vector3(4.0, 3.0, 0.22), "color": Color(0.50, 0.32, 0.17)},
     &"wooden_window": {"size": Vector3(4.0, 3.0, 0.22), "color": Color(0.42, 0.29, 0.16)},
+    &"wooden_corner_post": {"size": Vector3(0.28, 3.0, 0.28), "color": Color(0.30, 0.18, 0.09)},
     &"wooden_door": {"size": Vector3(2.0, 2.6, 0.22), "color": Color(0.30, 0.19, 0.10)},
     &"wooden_roof": {"size": Vector3(4.0, 0.22, 4.0), "color": Color(0.25, 0.18, 0.12)},
     &"basic_shelter": {"size": Vector3(4.0, 2.8, 4.0), "color": Color(0.38, 0.25, 0.14)},
@@ -172,6 +173,9 @@ func _update_preview() -> void:
     query.exclude = [preview_player.get_rid()]
     if is_instance_valid(snap_foundation):
         query.exclude.append(snap_foundation.get_rid())
+    # Corner posts are decorative trim and may intentionally touch both wall ends.
+    if preview_item == &"wooden_corner_post":
+        query.collide_with_bodies = false
     query.collide_with_areas = false
     query.collide_with_bodies = true
     var overlaps := space.intersect_shape(query, 1)
@@ -241,6 +245,32 @@ func _get_foundation_snap(item_id: StringName, candidate: Vector3) -> Dictionary
         return {"position": Vector3(nearest_roof_floor.global_position.x, roof_y,
             nearest_roof_floor.global_position.z),
             "rotation_y": nearest_roof_floor.rotation.y, "foundation": nearest_roof_floor}
+    if item_id == &"wooden_corner_post":
+        var corner_floor: StaticBody3D = null
+        var corner_distance := 3.2
+        for node in get_tree().get_nodes_in_group("wildroot_built_pieces"):
+            if not node is StaticBody3D:
+                continue
+            var piece := node as StaticBody3D
+            if StringName(piece.get_meta("building_item_id", &"")) != &"wooden_floor":
+                continue
+            var distance := Vector2(candidate.x - piece.global_position.x,
+                candidate.z - piece.global_position.z).length()
+            if distance < corner_distance:
+                corner_distance = distance
+                corner_floor = piece
+        if not is_instance_valid(corner_floor):
+            return {}
+        var corner_basis := Basis().rotated(Vector3.UP, corner_floor.rotation.y)
+        var local_corner := corner_basis.inverse() * (candidate - corner_floor.global_position)
+        var corner_offset := Vector3(
+            -2.0 if local_corner.x < 0.0 else 2.0, 0.0,
+            -2.0 if local_corner.z < 0.0 else 2.0
+        )
+        var corner_position := corner_floor.global_position + corner_basis * corner_offset
+        corner_position.y = corner_floor.global_position.y + 0.11 + 1.5
+        return {"position": corner_position, "rotation_y": corner_floor.rotation.y,
+            "foundation": corner_floor}
     if item_id not in [&"wooden_floor", &"wooden_wall", &"wooden_door", &"wooden_window"]:
         return {}
     var nearest_floor: StaticBody3D = null
@@ -493,6 +523,18 @@ func _create_piece(item_id: StringName) -> StaticBody3D:
             Vector3(0.89, 0.0, 0.0), data["color"])
         _add_box_component(body, Vector3(1.56, 0.22, 0.22),
             Vector3(0.0, 1.19, 0.0), data["color"])
+        return body
+
+    if item_id == &"wooden_corner_post":
+        # Decorative corner post: visual only so it does not block wall placement.
+        var post_mesh := BoxMesh.new()
+        post_mesh.size = data["size"]
+        var post_visual := MeshInstance3D.new()
+        post_visual.mesh = post_mesh
+        var post_material := StandardMaterial3D.new()
+        post_material.albedo_color = data["color"]
+        post_visual.material_override = post_material
+        body.add_child(post_visual)
         return body
 
     if item_id == &"wooden_window":
