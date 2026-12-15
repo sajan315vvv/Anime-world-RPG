@@ -16,6 +16,7 @@ const RECIPES := {
     &"simple_bow": {"inputs": {&"wood": 5, &"fiber": 4}, "output": {&"simple_bow": 1}},
     &"wooden_wall": {"inputs": {&"wood": 6}, "output": {&"wooden_wall": 1}},
     &"wooden_window": {"inputs": {&"wood": 7, &"fiber": 2}, "output": {&"wooden_window": 1}},
+    &"wooden_corner_post": {"inputs": {&"wood": 3}, "output": {&"wooden_corner_post": 1}},
     &"wooden_floor": {"inputs": {&"wood": 4}, "output": {&"wooden_floor": 1}},
     &"wooden_door": {"inputs": {&"wood": 5, &"fiber": 1}, "output": {&"wooden_door": 1}},
     &"wooden_roof": {"inputs": {&"wood": 8, &"fiber": 2}, "output": {&"wooden_roof": 1}},
