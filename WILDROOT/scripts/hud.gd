@@ -27,6 +27,9 @@ var cooking_status: Label
 var save_manager: WildrootSaveManager
 var save_status: Label
 var pet_panel: PanelContainer
+var building_manager: WildrootBuildingManager
+var build_panel: PanelContainer
+var build_status: Label
 var pet_list: VBoxContainer
 var _pet_refresh_elapsed: float = 0.0
 var _farm_refresh_elapsed: float = 0.0
@@ -93,6 +96,12 @@ func _ready() -> void:
     _build_cooking_panel()
     _build_farm_panel()
     _build_pet_panel()
+    building_manager = WildrootBuildingManager.new()
+    building_manager.name = "BuildingManager"
+    add_child(building_manager)
+    building_manager.piece_placed.connect(_on_build_piece_placed)
+    building_manager.placement_failed.connect(_on_build_placement_failed)
+    _build_build_panel()
     _connect_resource_feedback()
     if is_instance_valid(inventory):
         inventory.inventory_changed.connect(_refresh_inventory)
@@ -216,6 +225,12 @@ func _build_action_buttons() -> void:
     cooking_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     cooking_button.pressed.connect(_toggle_cooking)
     actions.add_child(cooking_button)
+
+    var build_button := Button.new()
+    build_button.text = "BUILD"
+    build_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    build_button.pressed.connect(_toggle_building)
+    actions.add_child(build_button)
 
     var pets_button := Button.new()
     pets_button.text = "PETS"
@@ -647,3 +662,66 @@ func _refresh_pet_roster() -> void:
             ]
         row.add_child(detail)
         pet_list.add_child(row)
+
+
+func _build_build_panel() -> void:
+    build_panel = PanelContainer.new()
+    build_panel.name = "BuildingPanel"
+    build_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+    build_panel.position = Vector2(-310.0, 68.0)
+    build_panel.size = Vector2(292.0, 330.0)
+    build_panel.visible = false
+    add_child(build_panel)
+
+    var box := VBoxContainer.new()
+    build_panel.add_child(box)
+    var title := Label.new()
+    title.text = "HOME BUILDING"
+    box.add_child(title)
+    build_status = Label.new()
+    build_status.text = "Craft a piece, then place it in front of you."
+    build_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    box.add_child(build_status)
+
+    var pieces := [
+        [&"wooden_floor", "Place Wooden Floor"],
+        [&"wooden_wall", "Place Wooden Wall"],
+        [&"wooden_door", "Place Wooden Door"],
+        [&"basic_shelter", "Place Basic Shelter"],
+        [&"wooden_chest", "Place Storage Chest"]
+    ]
+    for entry in pieces:
+        var piece_button := Button.new()
+        piece_button.text = entry[1]
+        piece_button.custom_minimum_size.y = 38.0
+        piece_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        piece_button.pressed.connect(_place_building_piece.bind(entry[0]))
+        box.add_child(piece_button)
+
+    var close_button := Button.new()
+    close_button.text = "CLOSE"
+    close_button.pressed.connect(func(): build_panel.visible = false)
+    box.add_child(close_button)
+
+func _toggle_building() -> void:
+    build_panel.visible = not build_panel.visible
+    if build_panel.visible:
+        inventory_panel.visible = false
+        craft_panel.visible = false
+        farm_panel.visible = false
+        cooking_panel.visible = false
+        pet_panel.visible = false
+
+func _place_building_piece(item_id: StringName) -> void:
+    var player := get_node_or_null("/root/WILDROOT/Player") as Node3D
+    if not is_instance_valid(building_manager):
+        build_status.text = "Building system unavailable."
+        return
+    building_manager.place_piece(item_id, inventory, player)
+
+func _on_build_piece_placed(item_id: StringName, _position: Vector3) -> void:
+    build_status.text = "Placed: %s" % String(item_id).replace("_", " ").capitalize()
+    _refresh_inventory()
+
+func _on_build_placement_failed(_item_id: StringName, reason: String) -> void:
+    build_status.text = reason
