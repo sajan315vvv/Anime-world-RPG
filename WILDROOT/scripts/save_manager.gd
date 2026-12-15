@@ -7,10 +7,10 @@ signal load_completed(save_data: Dictionary)
 signal load_failed(reason: String)
 
 const SAVE_PATH := "user://wildroot_save.json"
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 
 func save_game(survival: WildrootSurvivalStats, inventory: WildrootInventory,
-        player: Node3D = null, farming: WildrootFarmingManager = null) -> bool:
+        player: Node3D = null, farming: WildrootFarmingManager = null,\n        building: WildrootBuildingManager = null) -> bool:
     if not is_instance_valid(survival) or not is_instance_valid(inventory):
         save_failed.emit("Required game data component is missing.")
         return false
@@ -25,7 +25,7 @@ func save_game(survival: WildrootSurvivalStats, inventory: WildrootInventory,
             "temperature": survival.temperature
         },
         "inventory": inventory.get_save_data(),
-        "farming": farming.get_save_data() if is_instance_valid(farming) else {},
+        "farming": farming.get_save_data() if is_instance_valid(farming) else {},\n        "buildings": building.get_save_data() if is_instance_valid(building) else {},
         "pets": _collect_group_save_data("wildroot_pets"),
         "resources": _collect_group_save_data("wildroot_resources"),
         "player": {}
@@ -69,7 +69,7 @@ func load_game() -> Dictionary:
         load_failed.emit("Save file is invalid.")
         return {}
     var data: Dictionary = parsed
-    if int(data.get("version", 0)) != SAVE_VERSION:
+    if not int(data.get("version", 0)) in [1, SAVE_VERSION]:
         load_failed.emit("Save version is not supported.")
         return {}
     load_completed.emit(data)
