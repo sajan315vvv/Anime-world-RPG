@@ -3,7 +3,7 @@
 A separate game project stored inside this repository. It does not modify the existing Anime-world-RPG project files.
 
 ## Project status
-**Foundation only — not a finished game or APK.**
+**Early playable-systems prototype — not a finished game or APK.**
 
 This folder starts the WILDROOT project with its own Godot project configuration, main scene, starter script, design brief, and development roadmap.
 
@@ -20,7 +20,8 @@ This folder starts the WILDROOT project with its own Godot project configuration
 ## Project files
 - `project.godot` — project settings and input actions.
 - `scenes/main.tscn` — starter main scene.
-- `scripts/game_manager.gd` — initial game-state controller.
+- `scripts/game_manager.gd` — game-state controller.
+- `scripts/building_manager.gd` — modular building placement, preview, roof and save/load logic.
 - `docs/GAME_DESIGN.md` — design requirements.
 - `docs/ROADMAP.md` — phased development plan.
 
@@ -38,6 +39,6 @@ In the repository's **Settings → Pages**, set the build/deployment source to *
 
 ### Important
 - No Godot editor is required on the user's phone.
-- A successful Actions build is still required before a playable browser link exists.
+- A successful Actions export creates a downloadable Web artifact. Publishing a playable browser link additionally requires GitHub Pages to be enabled.
 - This is an early Web export path, not proof that every 3D feature works in mobile browsers.
 - Mobile browser compatibility and performance must be tested on the target phone.
