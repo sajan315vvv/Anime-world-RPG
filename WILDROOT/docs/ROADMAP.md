@@ -51,7 +51,8 @@
 - [x] Add a two-slope gabled wooden roof with a ridge cap; align the eaves to the top of the wall frame.
 - [x] Allow perpendicular wall/frame ends to meet at shared corners while still rejecting parallel overlaps and unrelated intersections.
 - [x] Ignore only the supporting floor/perimeter wall pieces during roof overlap checks, while keeping other obstacles blocking placement.
+- [x] Aim resource/pet interaction from the active camera direction so touch camera-look and interaction targeting stay aligned.
 - [ ] Validate roof joins, wall-corner seams, rotation, overlap rejection, and save/load in Godot runtime.
 - [ ] Test touch placement and performance on the target Android phone.
 
-**Latest code note (2026-12-15):** Build #96 successfully imported the project and exported the Web artifact; the deploy job failed with GitHub Pages 404 because Pages is not enabled for this repository. The roof, wall-corner, and camera-directed preview updates are committed, but still require in-game validation. Enable GitHub Pages in repository Settings → Pages → Build and deployment → Source: GitHub Actions to publish the Web build. The code-level checklist above is not a claim of runtime or Android validation.
+**Latest code note (2026-12-15):** Build #98 successfully imported the project and exported the Web artifact; the deploy job failed with GitHub Pages 404 because Pages is not enabled for this repository. The roof, wall-corner, camera-directed building preview, and camera-aimed interaction updates are committed, but still require in-game validation. Enable GitHub Pages in repository Settings → Pages → Build and deployment → Source: GitHub Actions to publish the Web build. The code-level checklist above is not a claim of runtime or Android validation.
