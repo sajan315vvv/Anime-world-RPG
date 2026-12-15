@@ -14,9 +14,19 @@ signal pet_taming_failed(pet_id: StringName, reason: String)
 
 var is_tamed: bool = false
 var pet_owner: Node3D
+@export var wild_wander_speed: float = 1.0
+@export var wild_wander_radius: float = 4.0
+@export var wild_idle_min: float = 2.0
+@export var wild_idle_max: float = 5.0
+var _wild_home: Vector3
+var _wild_target: Vector3
+var _wild_wait: float = 0.0
 
 func _ready() -> void:
     add_to_group("wildroot_pets")
+    _wild_home = global_position
+    _wild_target = global_position
+    _wild_wait = randf_range(wild_idle_min, wild_idle_max)
     _create_placeholder_animal()
 
 func get_save_data() -> Dictionary:
@@ -36,6 +46,9 @@ func load_save_data(data: Dictionary, player: Node3D) -> void:
     rotation.y = float(data.get("rotation_y", rotation.y))
     is_tamed = bool(data.get("is_tamed", false))
     pet_owner = player if is_tamed and is_instance_valid(player) else null
+    _wild_home = global_position
+    _wild_target = global_position
+    _wild_wait = randf_range(wild_idle_min, wild_idle_max)
 
 func _create_placeholder_animal() -> void:
     var body_color := Color(0.42, 0.44, 0.48)
@@ -112,10 +125,27 @@ func offer_food(inventory: WildrootInventory, player: Node3D) -> bool:
     pet_tamed.emit(pet_id)
     return true
 
+func _update_wild_behavior(delta: float) -> void:
+    _wild_wait -= delta
+    var to_target := _wild_target - global_position
+    to_target.y = 0.0
+    if to_target.length() <= 0.55:
+        velocity.x = move_toward(velocity.x, 0.0, wild_wander_speed * delta)
+        velocity.z = move_toward(velocity.z, 0.0, wild_wander_speed * delta)
+        if _wild_wait <= 0.0:
+            var angle := randf() * TAU
+            var distance := sqrt(randf()) * wild_wander_radius
+            _wild_target = _wild_home + Vector3(cos(angle) * distance, 0.0, sin(angle) * distance)
+            _wild_wait = randf_range(wild_idle_min, wild_idle_max)
+        return
+    var direction := to_target.normalized()
+    velocity.x = direction.x * wild_wander_speed
+    velocity.z = direction.z * wild_wander_speed
+    rotation.y = atan2(-direction.x, -direction.z)
+
 func _physics_process(delta: float) -> void:
     if not is_tamed or not is_instance_valid(pet_owner):
-        velocity.x = move_toward(velocity.x, 0.0, follow_speed * delta)
-        velocity.z = move_toward(velocity.z, 0.0, follow_speed * delta)
+        _update_wild_behavior(delta)
         if not is_on_floor():
             velocity.y -= float(ProjectSettings.get_setting("physics/3d/default_gravity")) * delta
         move_and_slide()
