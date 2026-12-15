@@ -374,12 +374,6 @@ func _build_inventory_panel() -> void:
     inventory_text.text = "No items yet"
     inventory_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     box.add_child(inventory_text)
-    var dismantle_button := Button.new()
-    dismantle_button.text = "DISMANTLE NEAREST"
-    dismantle_button.custom_minimum_size.y = 42.0
-    dismantle_button.pressed.connect(_dismantle_nearest_building)
-    box.add_child(dismantle_button)
-
     var close_button := Button.new()
     close_button.text = "CLOSE"
     close_button.pressed.connect(func(): inventory_panel.visible = false)
@@ -828,6 +822,12 @@ func _build_build_panel() -> void:
         piece_button.pressed.connect(_place_building_piece.bind(entry[0]))
         box.add_child(piece_button)
 
+
+    var dismantle_button := Button.new()
+    dismantle_button.text = "DISMANTLE NEAREST"
+    dismantle_button.custom_minimum_size.y = 36.0
+    dismantle_button.pressed.connect(_dismantle_nearest_building)
+    box.add_child(dismantle_button)
 
     var storage_button := Button.new()
     storage_button.text = "OPEN NEARBY CHEST"
