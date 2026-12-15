@@ -703,6 +703,11 @@ func _build_build_panel() -> void:
         piece_button.pressed.connect(_place_building_piece.bind(entry[0]))
         box.add_child(piece_button)
 
+    var rotate_button := Button.new()
+    rotate_button.text = "ROTATE 90°"
+    rotate_button.pressed.connect(_rotate_building_preview)
+    box.add_child(rotate_button)
+
     var confirm_button := Button.new()
     confirm_button.text = "CONFIRM PLACEMENT"
     confirm_button.custom_minimum_size.y = 42.0
@@ -740,6 +745,10 @@ func _place_building_piece(item_id: StringName) -> void:
         return
     if building_manager.start_preview(item_id, inventory, player):
         build_status.text = "Green = clear place. Red = blocked. Press CONFIRM."
+
+func _rotate_building_preview() -> void:
+    if is_instance_valid(building_manager):
+        building_manager.rotate_preview_clockwise()
 
 func _confirm_building_piece() -> void:
     if is_instance_valid(building_manager):
