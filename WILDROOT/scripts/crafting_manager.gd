@@ -17,6 +17,7 @@ const RECIPES := {
     &"wooden_wall": {"inputs": {&"wood": 6}, "output": {&"wooden_wall": 1}},
     &"wooden_floor": {"inputs": {&"wood": 4}, "output": {&"wooden_floor": 1}},
     &"wooden_door": {"inputs": {&"wood": 5, &"fiber": 1}, "output": {&"wooden_door": 1}},
+    &"wooden_roof": {"inputs": {&"wood": 8, &"fiber": 2}, "output": {&"wooden_roof": 1}},
     &"farm_plot": {"inputs": {&"wood": 3, &"fiber": 4}, "output": {&"farm_plot": 1}},
     &"wheat_seeds": {"inputs": {&"berry": 2}, "output": {&"wheat_seeds": 3}},
     &"carrot_seeds": {"inputs": {&"berry": 2}, "output": {&"carrot_seeds": 2}},
