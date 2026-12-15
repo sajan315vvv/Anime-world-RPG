@@ -674,7 +674,7 @@ func _build_build_panel() -> void:
     build_panel.name = "BuildingPanel"
     build_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
     build_panel.position = Vector2(-310.0, 68.0)
-    build_panel.size = Vector2(292.0, 330.0)
+    build_panel.size = Vector2(292.0, 420.0)
     build_panel.visible = false
     add_child(build_panel)
 
@@ -703,13 +703,29 @@ func _build_build_panel() -> void:
         piece_button.pressed.connect(_place_building_piece.bind(entry[0]))
         box.add_child(piece_button)
 
+    var confirm_button := Button.new()
+    confirm_button.text = "CONFIRM PLACEMENT"
+    confirm_button.custom_minimum_size.y = 42.0
+    confirm_button.pressed.connect(_confirm_building_piece)
+    box.add_child(confirm_button)
+
+    var cancel_button := Button.new()
+    cancel_button.text = "CANCEL PREVIEW"
+    cancel_button.pressed.connect(_cancel_building_preview)
+    box.add_child(cancel_button)
+
     var close_button := Button.new()
     close_button.text = "CLOSE"
-    close_button.pressed.connect(func(): build_panel.visible = false)
+    close_button.pressed.connect(func():
+        _cancel_building_preview()
+        build_panel.visible = false
+    )
     box.add_child(close_button)
 
 func _toggle_building() -> void:
     build_panel.visible = not build_panel.visible
+    if not build_panel.visible:
+        _cancel_building_preview()
     if build_panel.visible:
         inventory_panel.visible = false
         craft_panel.visible = false
@@ -722,7 +738,18 @@ func _place_building_piece(item_id: StringName) -> void:
     if not is_instance_valid(building_manager):
         build_status.text = "Building system unavailable."
         return
-    building_manager.place_piece(item_id, inventory, player)
+    if building_manager.start_preview(item_id, inventory, player):
+        build_status.text = "Green = clear place. Red = blocked. Press CONFIRM."
+
+func _confirm_building_piece() -> void:
+    if is_instance_valid(building_manager):
+        building_manager.confirm_preview()
+
+func _cancel_building_preview() -> void:
+    if is_instance_valid(building_manager):
+        building_manager.cancel_preview()
+    if is_instance_valid(build_status):
+        build_status.text = "Preview cancelled. Choose a piece."
 
 func _on_build_piece_placed(item_id: StringName, _position: Vector3) -> void:
     build_status.text = "Placed: %s" % String(item_id).replace("_", " ").capitalize()
