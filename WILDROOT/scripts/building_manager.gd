@@ -108,7 +108,20 @@ func _update_preview() -> void:
     if forward.length_squared() < 0.001:
         forward = Vector3.FORWARD
     forward = forward.normalized()
-    var candidate := preview_player.global_position + forward * 5.0
+    # Use the actual view direction so mobile camera-look controls also aim
+    # the building preview. Fall back to the player facing direction if needed.
+    var view_forward := -preview_player.global_basis.z
+    var preview_camera := preview_player.get_node_or_null("CameraPivot/Camera3D") as Camera3D
+    if is_instance_valid(preview_camera):
+        view_forward = -preview_camera.global_basis.z
+    view_forward.y = 0.0
+    if view_forward.length_squared() < 0.001:
+        view_forward = -preview_player.global_basis.z
+        view_forward.y = 0.0
+    view_forward = view_forward.normalized()
+    preview_rotation_y = atan2(-view_forward.x, -view_forward.z) + preview_rotation_offset
+
+    var candidate := preview_player.global_position + view_forward * 5.0
     candidate.x = snappedf(candidate.x, 2.0)
     candidate.z = snappedf(candidate.z, 2.0)
     _snap_to_existing_building(candidate)
