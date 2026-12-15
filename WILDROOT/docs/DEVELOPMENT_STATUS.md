@@ -90,3 +90,7 @@ The latest recorded completed GitHub Actions run before the current animal-wande
 ### Building preview alignment and rotation
 - Replaced the single-box placement ghost with a composite Node3D preview: wooden doors now preview as two posts plus lintel; wooden windows preview as two posts plus upper/lower rails. Other pieces retain a single-box ghost.
 - Added a quarter-turn rotation offset so manual rotation is preserved when wall/door/window pieces snap to a floor edge. This is code-level only; verify in Godot and on a phone before treating placement as validated.
+
+### Mobile building menu layout
+- HOME BUILDING panel now uses a dedicated vertical ScrollContainer for all building-piece and action buttons, so the full list remains reachable on shorter mobile screens instead of overflowing the fixed panel.
+- Panel height is 560 logical pixels with a 430-pixel options scroll area; actual scaling and touch behavior still require device testing.
