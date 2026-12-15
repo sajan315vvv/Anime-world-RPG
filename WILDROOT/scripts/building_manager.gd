@@ -365,6 +365,7 @@ func dismantle_nearest_piece(player: Node3D, inventory: WildrootInventory, max_d
         &"wooden_floor": {&"wood": 2},
         &"wooden_wall": {&"wood": 3},
         &"wooden_door": {&"wood": 2},
+        &"wooden_window": {&"wood": 3},
         &"wooden_roof": {&"wood": 4, &"fiber": 1},
         &"basic_shelter": {&"wood": 6, &"fiber": 3},
         &"wooden_chest": {&"wood": 4}
