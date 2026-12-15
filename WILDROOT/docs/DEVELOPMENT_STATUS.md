@@ -45,7 +45,7 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 - Final Rowan and Mira character models, rigs and animations.
 - Production terrain, biome art, vegetation and world streaming.
 - Free-look camera drag, crouch, map and inventory overlay are not implemented yet.
-- Actual building placement, collision checks and persistence.
+- Advanced building placement: the first simple block-placement pass now exists, but overlap validation, placement preview/rotation, functional storage, assembled house construction and save/load persistence are still missing.
 - Watering, farm-state save/load validation and final crop art. Farm plots now appear as simple low-poly soil patches with placeholder crop meshes; plot placement is automatic in a small grid near the player, not a free-placement building tool.
 - Final animal models/animations and spawning ecology remain unfinished. Starter animals now have simple low-speed wandering inside a small home radius while untamed; tamed companions follow the player. Starter wolf, dog and fox placeholder scenes spawn in the test area and can be tamed when the required food is available. This is basic movement behavior, not advanced wildlife AI.
 - NPC dialogue, wildlife AI, combat, dungeons and story chapters.
@@ -59,5 +59,5 @@ The latest recorded completed GitHub Actions run before the current animal-wande
 1. Verify pet/resource save-load changes, resource visuals and roster UI in CI and in a running Godot build.
 2. Add food gathering and cooking so every starter pet can be tamed through normal play.
 3. Improve animal obstacle avoidance and ecology; replace the procedural trail landmark with finished art later.
-4. Add visible construction previews and placeable home pieces.
+4. Add placement previews, collision/overlap validation, rotation and building save/load persistence.
 5. Improve character models, animations and camera controls.
