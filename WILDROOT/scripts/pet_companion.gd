@@ -126,10 +126,10 @@ func offer_food(inventory: WildrootInventory, player: Node3D) -> bool:
     return true
 
 func _update_wild_behavior(delta: float) -> void:
-    _wild_wait -= delta
     var to_target := _wild_target - global_position
     to_target.y = 0.0
     if to_target.length() <= 0.55:
+        _wild_wait -= delta
         velocity.x = move_toward(velocity.x, 0.0, wild_wander_speed * delta)
         velocity.z = move_toward(velocity.z, 0.0, wild_wander_speed * delta)
         if _wild_wait <= 0.0:
