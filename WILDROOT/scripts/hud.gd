@@ -307,6 +307,7 @@ func _toggle_inventory() -> void:
         farm_panel.visible = false
         cooking_panel.visible = false
         pet_panel.visible = false
+        build_panel.visible = false
         _refresh_inventory()
 
 func _toggle_crafting() -> void:
@@ -316,6 +317,7 @@ func _toggle_crafting() -> void:
         farm_panel.visible = false
         cooking_panel.visible = false
         pet_panel.visible = false
+        build_panel.visible = false
 
 func _build_cooking_panel() -> void:
     cooking_panel = PanelContainer.new()
@@ -365,6 +367,7 @@ func _toggle_cooking() -> void:
         craft_panel.visible = false
         farm_panel.visible = false
         pet_panel.visible = false
+        build_panel.visible = false
 
 func _cook_recipe(recipe_id: StringName) -> void:
     if not is_instance_valid(inventory):
@@ -441,6 +444,7 @@ func _toggle_farming() -> void:
         craft_panel.visible = false
         cooking_panel.visible = false
         pet_panel.visible = false
+        build_panel.visible = false
         _refresh_farm_plots()
 
 func _plant_crop(crop_id: StringName) -> void:
@@ -626,6 +630,7 @@ func _toggle_pets() -> void:
         craft_panel.visible = false
         farm_panel.visible = false
         cooking_panel.visible = false
+        build_panel.visible = false
         _refresh_pet_roster()
 
 func _refresh_pet_roster() -> void:
