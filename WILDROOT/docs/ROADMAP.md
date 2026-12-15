@@ -42,3 +42,15 @@
 - [ ] Multiplayer prototype only after single-player is stable.
 
 **Status rule:** Mark a task complete only after its implementation has been opened, run, and checked in a suitable build environment.
+
+
+## Building system progress (code added; validation pending)
+- [x] Basic wooden floor, wall, door, window, roof, chest, and corner-post building entries.
+- [x] Composite door/window previews and quarter-turn rotation handling.
+- [x] Snap wooden pieces to nearby floor edges and corners.
+- [x] Add a two-slope gabled wooden roof with a ridge cap; align the eaves to the top of the wall frame.
+- [x] Ignore only the supporting floor/perimeter wall pieces during roof overlap checks, while keeping other obstacles blocking placement.
+- [ ] Validate roof joins, wall-corner seams, rotation, overlap rejection, and save/load in Godot runtime.
+- [ ] Test touch placement and performance on the target Android phone.
+
+**Latest code note:** Build #90 successfully imported the project and exported the Web artifact, but its GitHub Pages deploy job failed because Pages was not enabled (GitHub returned 404). The current roof/preview changes were committed after that run and still need a fresh Actions run plus in-game testing. The code-level checklist above is not a claim of runtime validation.
