@@ -40,12 +40,13 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 - HUD now has a PETS roster panel listing each registered animal as WILD or YOUR COMPANION, showing its preferred food or approximate distance from the player. It refreshes while open. This is a basic roster, not a pet command/management system.
 - Harvestable resource nodes now hide their mesh and disable their collision when depleted, then restore both after their configured respawn delay. Save restoration also reapplies the depleted/visible state. Each successful harvest emits a signal, and the HUD status line reports the collected amount, remaining amount, depletion and regrowth.
 - `scripts/cooking_manager.gd` — starter cooking recipes require a crafted Campfire item; cooked berries, roasted carrots and trail porridge can be eaten to restore hunger. Cooking panel is connected to the HUD. This is a prototype inventory-based cooking loop; a placed fire and cooking animation are not included.
+- Starter building placement now has a translucent preview, green/red validity feedback, a confirm/cancel flow, 90-degree rotation, ground footprint sampling to reject uneven ground, and overlap checks. Five pieces are craftable. Pieces are saved with position and rotation. All building visuals remain simple block placeholders; assembled snapping, a working chest inventory, advanced terrain fitting and runtime save/load testing are still pending.
 
 ## Not implemented yet
 - Final Rowan and Mira character models, rigs and animations.
 - Production terrain, biome art, vegetation and world streaming.
 - Free-look camera drag, crouch, map and inventory overlay are not implemented yet.
-- Advanced building placement: the first simple block-placement pass now exists, but overlap validation, placement preview/rotation, functional storage, assembled house construction and save/load persistence are still missing.
+- Advanced building systems: assembled snapping between floor/wall/door/roof parts, functional chest storage, placement on slopes, dismantling/recycling, and robust save migration are not implemented.
 - Watering, farm-state save/load validation and final crop art. Farm plots now appear as simple low-poly soil patches with placeholder crop meshes; plot placement is automatic in a small grid near the player, not a free-placement building tool.
 - Final animal models/animations and spawning ecology remain unfinished. Starter animals now have simple low-speed wandering inside a small home radius while untamed; tamed companions follow the player. Starter wolf, dog and fox placeholder scenes spawn in the test area and can be tamed when the required food is available. This is basic movement behavior, not advanced wildlife AI.
 - NPC dialogue, wildlife AI, combat, dungeons and story chapters.
@@ -59,5 +60,5 @@ The latest recorded completed GitHub Actions run before the current animal-wande
 1. Verify pet/resource save-load changes, resource visuals and roster UI in CI and in a running Godot build.
 2. Add food gathering and cooking so every starter pet can be tamed through normal play.
 3. Improve animal obstacle avoidance and ecology; replace the procedural trail landmark with finished art later.
-4. Add placement previews, collision/overlap validation, rotation and building save/load persistence.
+4. Test the building preview/rotation/overlap checks and building save/load in a running game; then add assembled house snapping and functional chest storage.
 5. Improve character models, animations and camera controls.
