@@ -340,6 +340,45 @@ func load_save_data(data: Dictionary) -> void:
         placed_count += 1
 
 
+func dismantle_nearest_piece(player: Node3D, inventory: WildrootInventory, max_distance: float = 4.0) -> bool:
+    if not is_instance_valid(player) or not is_instance_valid(inventory):
+        return false
+    var nearest: StaticBody3D = null
+    var nearest_distance := max_distance
+    for node in get_tree().get_nodes_in_group("wildroot_built_pieces"):
+        if not node is StaticBody3D:
+            continue
+        var piece := node as StaticBody3D
+        var distance := player.global_position.distance_to(piece.global_position)
+        if distance < nearest_distance:
+            nearest_distance = distance
+            nearest = piece
+    if not is_instance_valid(nearest):
+        placement_failed.emit(&"", "No building piece close enough to dismantle.")
+        return false
+    var item_id := StringName(nearest.get_meta("building_item_id", &""))
+    if item_id == &"wooden_chest" and not get_chest_items(nearest).is_empty():
+        placement_failed.emit(item_id, "Empty the chest before dismantling it.")
+        return false
+    var refunds: Dictionary = {
+        &"wooden_floor": {&"wood": 2},
+        &"wooden_wall": {&"wood": 3},
+        &"wooden_door": {&"wood": 2},
+        &"wooden_roof": {&"wood": 4, &"fiber": 1},
+        &"basic_shelter": {&"wood": 6, &"fiber": 3},
+        &"wooden_chest": {&"wood": 4}
+    }
+    var reward: Dictionary = refunds.get(item_id, {})
+    for refund_id in reward:
+        if not inventory.add_item(refund_id, int(reward[refund_id])):
+            placement_failed.emit(item_id, "Inventory is full. Make room before dismantling.")
+            return false
+    var removed_position := nearest.global_position
+    nearest.queue_free()
+    placed_count = maxi(0, placed_count - 1)
+    piece_placed.emit(&"dismantled", removed_position)
+    return true
+
 func get_nearest_chest(player: Node3D, max_distance: float = 4.0) -> StaticBody3D:
     if not is_instance_valid(player):
         return null
