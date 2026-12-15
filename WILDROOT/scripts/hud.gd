@@ -67,6 +67,8 @@ func _ready() -> void:
     if player:
         stats = player.get_node_or_null("SurvivalStats") as WildrootSurvivalStats
         inventory = player.get_node_or_null("Inventory") as WildrootInventory
+        if player.has_signal("interaction_feedback"):
+            player.connect("interaction_feedback", Callable(self, "_on_player_interaction_feedback"))
 
     crafting_manager = WildrootCraftingManager.new()
     crafting_manager.name = "CraftingManager"
@@ -912,3 +914,8 @@ func _on_build_piece_placed(item_id: StringName, _position: Vector3) -> void:
 
 func _on_build_placement_failed(_item_id: StringName, reason: String) -> void:
     build_status.text = reason
+
+
+func _on_player_interaction_feedback(message: String) -> void:
+    if is_instance_valid(status_label):
+        status_label.text = message
