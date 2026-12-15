@@ -165,7 +165,7 @@ func _save_game() -> void:
             save_status.text = "Save unavailable"
         return
     var player := get_node_or_null("/root/WILDROOT/Player") as Node3D
-    save_manager.save_game(stats, inventory, player, farming_manager)
+    save_manager.save_game(stats, inventory, player, farming_manager, building_manager)
 
 func _load_game() -> void:
     if not is_instance_valid(save_manager) or not is_instance_valid(stats) or not is_instance_valid(inventory):
@@ -180,7 +180,7 @@ func _load_game() -> void:
             (visual as Node).queue_free()
     _farm_visuals.clear()
     var player := get_node_or_null("/root/WILDROOT/Player") as Node3D
-    if save_manager.apply_save(data, stats, inventory, player, farming_manager):
+    if save_manager.apply_save(data, stats, inventory, player, farming_manager, building_manager):
         _refresh_inventory()
         _refresh_farm_plots()
         save_status.text = "Loaded"
