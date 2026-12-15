@@ -815,7 +815,8 @@ func _build_build_panel() -> void:
     storage_button.custom_minimum_size.y = 42.0
     storage_button.pressed.connect(_open_nearby_chest)
     box.add_child(storage_button)
-\n    var rotate_button := Button.new()
+
+    var rotate_button := Button.new()
     rotate_button.text = "ROTATE 90°"
     rotate_button.pressed.connect(_rotate_building_preview)
     box.add_child(rotate_button)
