@@ -20,6 +20,7 @@ var preview_body: MeshInstance3D
 var preview_material: StandardMaterial3D
 var preview_valid: bool = false
 var preview_position: Vector3 = Vector3.ZERO
+var preview_rotation_y: float = 0.0
 
 func _process(_delta: float) -> void:
     if preview_item != &"" and is_instance_valid(preview_player):
@@ -38,6 +39,7 @@ func start_preview(item_id: StringName, inventory: WildrootInventory, player: No
         return false
 
     preview_item = item_id
+    preview_rotation_y = player.rotation.y
     preview_inventory = inventory
     preview_player = player
     var world := player.get_parent()
@@ -87,8 +89,39 @@ func _update_preview() -> void:
     var half_height := float(data["size"].y) * 0.5
     preview_position = Vector3(candidate.x, float(hit.position.y) + half_height, candidate.z)
     preview_body.global_position = preview_position
-    preview_body.rotation.y = preview_player.rotation.y
+    preview_body.rotation.y = preview_rotation_y
     preview_body.visible = true
+
+    # Sample the four footprint corners; reject steep or uneven ground.
+    var corner_heights: Array[float] = []
+    var half_x := float(data["size"].x) * 0.42
+    var half_z := float(data["size"].z) * 0.42
+    var footprint_basis := Basis().rotated(Vector3.UP, preview_rotation_y)
+    for corner in [Vector3(-half_x, 0.0, -half_z), Vector3(half_x, 0.0, -half_z),
+            Vector3(-half_x, 0.0, half_z), Vector3(half_x, 0.0, half_z)]:
+        var corner_world := Vector3(candidate.x, float(hit.position.y), candidate.z) + footprint_basis * corner
+        var corner_ray := PhysicsRayQueryParameters3D.create(
+            corner_world + Vector3.UP * 2.0,
+            corner_world - Vector3.UP * 4.0
+        )
+        corner_ray.exclude = [preview_player.get_rid()]
+        var corner_hit := space.intersect_ray(corner_ray)
+        if corner_hit.is_empty():
+            preview_valid = false
+            preview_material.albedo_color = Color(0.95, 0.16, 0.12, 0.48)
+            return
+        corner_heights.append(float(corner_hit.position.y))
+    var min_height := corner_heights[0]
+    var max_height := corner_heights[0]
+    for height in corner_heights:
+        min_height = minf(min_height, height)
+        max_height = maxf(max_height, height)
+    if max_height - min_height > 0.35:
+        preview_valid = false
+        preview_material.albedo_color = Color(0.95, 0.16, 0.12, 0.48)
+        return
+    preview_position.y = (min_height + max_height) * 0.5 + float(data["size"].y) * 0.5
+    preview_body.global_position = preview_position
 
     var check_shape := BoxShape3D.new()
     check_shape.size = Vector3(
@@ -98,7 +131,7 @@ func _update_preview() -> void:
     )
     var query := PhysicsShapeQueryParameters3D.new()
     query.shape = check_shape
-    query.transform = Transform3D(Basis().rotated(Vector3.UP, preview_player.rotation.y),
+    query.transform = Transform3D(Basis().rotated(Vector3.UP, preview_rotation_y),
         preview_position + Vector3.UP * 0.10)
     query.exclude = [preview_player.get_rid()]
     query.collide_with_areas = false
@@ -106,6 +139,12 @@ func _update_preview() -> void:
     var overlaps := space.intersect_shape(query, 1)
     preview_valid = overlaps.is_empty()
     preview_material.albedo_color = Color(0.2, 0.9, 0.35, 0.42) if preview_valid else Color(0.95, 0.16, 0.12, 0.48)
+
+func rotate_preview_clockwise() -> void:
+    if preview_item == &"":
+        return
+    preview_rotation_y += PI * 0.5
+    _update_preview()
 
 func confirm_preview() -> bool:
     if preview_item == &"":
@@ -125,7 +164,7 @@ func confirm_preview() -> bool:
     var body := _create_piece(item_id)
     world.add_child(body)
     body.global_position = preview_position
-    body.rotation.y = preview_player.rotation.y
+    body.rotation.y = preview_rotation_y
     if not preview_inventory.remove_item(item_id, 1):
         body.queue_free()
         placement_failed.emit(item_id, "Could not use the building item.")
@@ -145,6 +184,7 @@ func cancel_preview() -> void:
     preview_player = null
     preview_inventory = null
     preview_valid = false
+    preview_rotation_y = 0.0
 
 func get_save_data() -> Dictionary:
     var saved: Array[Dictionary] = []
