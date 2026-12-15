@@ -47,17 +47,17 @@ This project currently lives in the WILDROOT folder inside the existing Anime-wo
 - Free-look camera drag, crouch, map and inventory overlay are not implemented yet.
 - Actual building placement, collision checks and persistence.
 - Watering, farm-state save/load validation and final crop art. Farm plots now appear as simple low-poly soil patches with placeholder crop meshes; plot placement is automatic in a small grid near the player, not a free-placement building tool.
-- Final animal models/animations, wildlife AI and spawning ecology, food acquisition for every pet type, pet roster UI and companion save/load runtime validation. Starter wolf, dog and fox placeholder scenes spawn in the test area; interaction can tame them when the required food is available. Mountain dog and deer scenes are prepared for later regions.
+- Final animal models/animations and spawning ecology remain unfinished. Starter animals now have simple low-speed wandering inside a small home radius while untamed; tamed companions follow the player. Starter wolf, dog and fox placeholder scenes spawn in the test area and can be tamed when the required food is available. This is basic movement behavior, not advanced wildlife AI.
 - NPC dialogue, wildlife AI, combat, dungeons and story chapters.
 - Multiplayer.
 - Android export configuration and release build.
 
 ## Verification status
-The latest recorded completed GitHub Actions run imported the project and completed the Godot 4.3 Web export successfully. Its separate GitHub Pages deployment step failed with HTTP 404 because GitHub Pages is not enabled/configured for the repository, so there is no verified live play link from that run. A newer run for resource HUD feedback is pending; check it before treating that change as CI-verified. CI export success does not prove on-device gameplay, touch behavior, save/load runtime correctness, Android performance or APK generation. The newest save changes still need a fresh CI run and in-game testing.
+The latest recorded completed GitHub Actions run before the current animal-wandering change imported the project and completed the Godot 4.3 Web export successfully. The current animal-wandering change has a new CI run in progress; check it before treating the latest script as CI-verified. Its separate GitHub Pages deployment step failed with HTTP 404 because GitHub Pages is not enabled/configured for the repository, so there is no verified live play link from that run. A newer run for resource HUD feedback is pending; check it before treating that change as CI-verified. CI export success does not prove on-device gameplay, touch behavior, save/load runtime correctness, Android performance or APK generation. The newest save changes still need a fresh CI run and in-game testing.
 
 ## Next implementation order
 1. Verify pet/resource save-load changes, resource visuals and roster UI in CI and in a running Godot build.
 2. Add food gathering and cooking so every starter pet can be tamed through normal play.
-3. Build a small forest trail/landmark and peaceful wildlife behaviors.
+3. Build a small forest trail/landmark, then improve animal obstacle avoidance and ecology.
 4. Add visible construction previews and placeable home pieces.
 5. Improve character models, animations and camera controls.
