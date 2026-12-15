@@ -77,7 +77,8 @@ func load_game() -> Dictionary:
 
 func apply_save(data: Dictionary, survival: WildrootSurvivalStats,
         inventory: WildrootInventory, player: Node3D = null,
-        farming: WildrootFarmingManager = null) -> bool:
+        farming: WildrootFarmingManager = null,
+        building: WildrootBuildingManager = null) -> bool:
     if data.is_empty() or not is_instance_valid(survival) or not is_instance_valid(inventory):
         return false
 
@@ -90,6 +91,8 @@ func apply_save(data: Dictionary, survival: WildrootSurvivalStats,
     inventory.load_save_data(data.get("inventory", {}))
     if is_instance_valid(farming):
         farming.load_save_data(data.get("farming", {}))
+    if is_instance_valid(building):
+        building.load_save_data(data.get("buildings", {}))
 
     if is_instance_valid(player):
         var player_data: Dictionary = data.get("player", {})
