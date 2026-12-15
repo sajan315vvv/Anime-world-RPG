@@ -71,9 +71,9 @@ func start_preview(item_id: StringName, inventory: WildrootInventory, player: No
 
 func _build_preview_meshes(item_id: StringName) -> void:
     if item_id == &"wooden_roof":
-        _add_preview_box(ROOF_PANEL_SIZE, Vector3(0.0, 0.45, -1.0), Vector3(-ROOF_PITCH, 0.0, 0.0))
-        _add_preview_box(ROOF_PANEL_SIZE, Vector3(0.0, 0.45, 1.0), Vector3(ROOF_PITCH, 0.0, 0.0))
-        _add_preview_box(Vector3(4.5, 0.16, 0.25), Vector3(0.0, 1.0, 0.0))
+        _add_preview_box(ROOF_PANEL_SIZE, Vector3(0.0, 0.95, -1.0), Vector3(-ROOF_PITCH, 0.0, 0.0))
+        _add_preview_box(ROOF_PANEL_SIZE, Vector3(0.0, 0.95, 1.0), Vector3(ROOF_PITCH, 0.0, 0.0))
+        _add_preview_box(Vector3(4.5, 0.22, 0.45), Vector3(0.0, 0.86, 0.0))
     elif item_id == &"wooden_door":
         _add_preview_box(Vector3(0.22, 2.6, 0.22), Vector3(-0.89, 0.0, 0.0))
         _add_preview_box(Vector3(0.22, 2.6, 0.22), Vector3(0.89, 0.0, 0.0))
@@ -553,9 +553,9 @@ func _create_piece(item_id: StringName) -> StaticBody3D:
 
     if item_id == &"wooden_roof":
         # Two sloped roof planes form a lightweight gable with a capped ridge.
-        _add_box_component(body, ROOF_PANEL_SIZE, Vector3(0.0, 0.45, -1.0), data["color"], Vector3(-ROOF_PITCH, 0.0, 0.0))
-        _add_box_component(body, ROOF_PANEL_SIZE, Vector3(0.0, 0.45, 1.0), data["color"], Vector3(ROOF_PITCH, 0.0, 0.0))
-        _add_box_component(body, Vector3(4.5, 0.16, 0.25), Vector3(0.0, 1.0, 0.0), data["color"])
+        _add_box_component(body, ROOF_PANEL_SIZE, Vector3(0.0, 0.95, -1.0), data["color"], Vector3(-ROOF_PITCH, 0.0, 0.0))
+        _add_box_component(body, ROOF_PANEL_SIZE, Vector3(0.0, 0.95, 1.0), data["color"], Vector3(ROOF_PITCH, 0.0, 0.0))
+        _add_box_component(body, Vector3(4.5, 0.22, 0.45), Vector3(0.0, 0.86, 0.0), data["color"])
         return body
 
     if item_id == &"wooden_corner_post":
