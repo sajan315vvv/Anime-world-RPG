@@ -9,6 +9,7 @@ const PIECES := {
     &"wooden_floor": {"size": Vector3(4.0, 0.22, 4.0), "color": Color(0.43, 0.27, 0.13)},
     &"wooden_wall": {"size": Vector3(4.0, 3.0, 0.22), "color": Color(0.50, 0.32, 0.17)},
     &"wooden_door": {"size": Vector3(2.0, 2.6, 0.22), "color": Color(0.30, 0.19, 0.10)},
+    &"wooden_roof": {"size": Vector3(4.0, 0.22, 4.0), "color": Color(0.25, 0.18, 0.12)},
     &"basic_shelter": {"size": Vector3(4.0, 2.8, 4.0), "color": Color(0.38, 0.25, 0.14)},
     &"wooden_chest": {"size": Vector3(1.2, 0.9, 0.9), "color": Color(0.34, 0.20, 0.09)}
 }
@@ -194,6 +195,26 @@ func _snap_to_existing_building(candidate: Vector3) -> void:
 
 func _get_foundation_snap(item_id: StringName, candidate: Vector3) -> Dictionary:
     # Floors connect edge-to-edge. Walls and doors attach to a nearby floor edge.
+    if item_id == &"wooden_roof":
+        var nearest_roof_floor: StaticBody3D = null
+        var roof_distance := 3.2
+        for node in get_tree().get_nodes_in_group("wildroot_built_pieces"):
+            if not node is StaticBody3D:
+                continue
+            var piece := node as StaticBody3D
+            if StringName(piece.get_meta("building_item_id", &"")) != &"wooden_floor":
+                continue
+            var distance := Vector2(candidate.x - piece.global_position.x,
+                candidate.z - piece.global_position.z).length()
+            if distance < roof_distance:
+                roof_distance = distance
+                nearest_roof_floor = piece
+        if not is_instance_valid(nearest_roof_floor):
+            return {}
+        var roof_y := nearest_roof_floor.global_position.y + 0.11 + 3.0 + 0.11
+        return {"position": Vector3(nearest_roof_floor.global_position.x, roof_y,
+            nearest_roof_floor.global_position.z),
+            "rotation_y": nearest_roof_floor.rotation.y, "foundation": nearest_roof_floor}
     if item_id not in [&"wooden_floor", &"wooden_wall", &"wooden_door"]:
         return {}
     var nearest_floor: StaticBody3D = null
