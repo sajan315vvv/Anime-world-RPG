@@ -24,6 +24,7 @@ var preview_material: StandardMaterial3D
 var preview_valid: bool = false
 var preview_position: Vector3 = Vector3.ZERO
 var preview_rotation_y: float = 0.0
+var preview_rotation_offset: float = 0.0
 
 func _process(_delta: float) -> void:
     if preview_item != &"" and is_instance_valid(preview_player):
@@ -42,6 +43,7 @@ func start_preview(item_id: StringName, inventory: WildrootInventory, player: No
         return false
 
     preview_item = item_id
+    preview_rotation_offset = 0.0
     preview_rotation_y = player.rotation.y
     preview_inventory = inventory
     preview_player = player
@@ -90,6 +92,7 @@ func _update_preview() -> void:
     if not is_instance_valid(preview_body) or not is_instance_valid(preview_player):
         return
     var data: Dictionary = PIECES[preview_item]
+    preview_rotation_y = preview_player.rotation.y + preview_rotation_offset
     var forward := -preview_player.global_basis.z
     forward.y = 0.0
     if forward.length_squared() < 0.001:
@@ -151,7 +154,7 @@ func _update_preview() -> void:
     var snap_foundation: StaticBody3D = null
     if not snapped.is_empty():
         preview_position = snapped["position"]
-        preview_rotation_y = float(snapped["rotation_y"])
+        preview_rotation_y = float(snapped["rotation_y"]) + preview_rotation_offset
         snap_foundation = snapped["foundation"]
     preview_body.global_position = preview_position
     preview_body.rotation.y = preview_rotation_y
@@ -206,11 +209,11 @@ func _snap_to_existing_building(candidate: Vector3) -> void:
         if absf(delta.x) >= absf(delta.y):
             candidate.x = best_floor.global_position.x + (2.11 if delta.x >= 0.0 else -2.11)
             candidate.z = best_floor.global_position.z
-            preview_rotation_y = PI * 0.5
+            preview_rotation_y = PI * 0.5 + preview_rotation_offset
         else:
             candidate.z = best_floor.global_position.z + (2.11 if delta.y >= 0.0 else -2.11)
             candidate.x = best_floor.global_position.x
-            preview_rotation_y = 0.0
+            preview_rotation_y = preview_rotation_offset
         candidate.y = best_floor.global_position.y + 1.5
     candidate.x = snappedf(candidate.x, 0.5)
     candidate.z = snappedf(candidate.z, 0.5)
@@ -284,7 +287,7 @@ func _get_foundation_snap(item_id: StringName, candidate: Vector3) -> Dictionary
 func rotate_preview_clockwise() -> void:
     if preview_item == &"":
         return
-    preview_rotation_y += PI * 0.5
+    preview_rotation_offset += PI * 0.5
     _update_preview()
 
 func confirm_preview() -> bool:
@@ -326,6 +329,7 @@ func cancel_preview() -> void:
     preview_inventory = null
     preview_valid = false
     preview_rotation_y = 0.0
+    preview_rotation_offset = 0.0
 
 func get_save_data() -> Dictionary:
     var saved: Array[Dictionary] = []
