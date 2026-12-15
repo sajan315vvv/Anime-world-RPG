@@ -208,6 +208,17 @@ func _on_load_failed(reason: String) -> void:
     save_status.text = reason
 
 
+func _dismantle_nearest_building() -> void:
+    var player := get_node_or_null("/root/WILDROOT/Player") as Node3D
+    if not is_instance_valid(building_manager):
+        build_status.text = "Building system unavailable."
+        return
+    if building_manager.dismantle_nearest_piece(player, inventory, 4.0):
+        build_status.text = "Nearest building piece dismantled. Partial materials returned."
+        _refresh_inventory()
+    else:
+        build_status.text = "Cannot dismantle: check distance, chest contents and inventory space."
+
 func _open_nearby_chest() -> void:
     var player := get_node_or_null("/root/WILDROOT/Player") as Node3D
     active_chest = building_manager.get_nearest_chest(player, 4.0) if is_instance_valid(building_manager) else null
@@ -363,6 +374,12 @@ func _build_inventory_panel() -> void:
     inventory_text.text = "No items yet"
     inventory_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     box.add_child(inventory_text)
+    var dismantle_button := Button.new()
+    dismantle_button.text = "DISMANTLE NEAREST"
+    dismantle_button.custom_minimum_size.y = 42.0
+    dismantle_button.pressed.connect(_dismantle_nearest_building)
+    box.add_child(dismantle_button)
+
     var close_button := Button.new()
     close_button.text = "CLOSE"
     close_button.pressed.connect(func(): inventory_panel.visible = false)
