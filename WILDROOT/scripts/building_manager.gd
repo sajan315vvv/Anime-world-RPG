@@ -3,6 +3,7 @@ class_name WildrootBuildingManager
 
 signal piece_placed(item_id: StringName, position: Vector3)
 signal placement_failed(item_id: StringName, reason: String)
+signal storage_changed
 
 const PIECES := {
     &"wooden_floor": {"size": Vector3(4.0, 0.22, 4.0), "color": Color(0.43, 0.27, 0.13)},
@@ -195,7 +196,8 @@ func get_save_data() -> Dictionary:
         saved.append({
             "item_id": String(body.get_meta("building_item_id", &"")),
             "position": [body.global_position.x, body.global_position.y, body.global_position.z],
-            "rotation_y": body.rotation.y
+            "rotation_y": body.rotation.y,
+            "storage": body.get_meta("chest_storage", {})
         })
     return {"pieces": saved}
 
@@ -217,7 +219,70 @@ func load_save_data(data: Dictionary) -> void:
         get_tree().current_scene.add_child(body)
         body.global_position = Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
         body.rotation.y = float(entry.get("rotation_y", 0.0))
+        body.set_meta("chest_storage", entry.get("storage", {}))
         placed_count += 1
+
+
+func get_nearest_chest(player: Node3D, max_distance: float = 4.0) -> StaticBody3D:
+    if not is_instance_valid(player):
+        return null
+    var nearest: StaticBody3D = null
+    var nearest_distance := max_distance
+    for node in get_tree().get_nodes_in_group("wildroot_built_pieces"):
+        if not node is StaticBody3D:
+            continue
+        var chest := node as StaticBody3D
+        if StringName(chest.get_meta("building_item_id", &"")) != &"wooden_chest":
+            continue
+        var distance := player.global_position.distance_to(chest.global_position)
+        if distance <= nearest_distance:
+            nearest = chest
+            nearest_distance = distance
+    return nearest
+
+func get_chest_items(chest: StaticBody3D) -> Dictionary:
+    if not is_instance_valid(chest):
+        return {}
+    var stored: Dictionary = chest.get_meta("chest_storage", {})
+    return stored.duplicate(true)
+
+func store_item(chest: StaticBody3D, inventory: WildrootInventory, item_id: StringName, amount: int = 1) -> bool:
+    if not is_instance_valid(chest) or not is_instance_valid(inventory) or amount <= 0:
+        return false
+    if StringName(chest.get_meta("building_item_id", &"")) != &"wooden_chest":
+        return false
+    if not inventory.has_item(item_id, amount):
+        return false
+    var stored: Dictionary = chest.get_meta("chest_storage", {})
+    var key := String(item_id)
+    if int(stored.get(key, 0)) + amount > inventory.stack_limit:
+        return false
+    if not inventory.remove_item(item_id, amount):
+        return false
+    stored[key] = int(stored.get(key, 0)) + amount
+    chest.set_meta("chest_storage", stored)
+    storage_changed.emit()
+    return true
+
+func take_item(chest: StaticBody3D, inventory: WildrootInventory, item_id: StringName, amount: int = 1) -> bool:
+    if not is_instance_valid(chest) or not is_instance_valid(inventory) or amount <= 0:
+        return false
+    if StringName(chest.get_meta("building_item_id", &"")) != &"wooden_chest":
+        return false
+    var stored: Dictionary = chest.get_meta("chest_storage", {})
+    var key := String(item_id)
+    if int(stored.get(key, 0)) < amount:
+        return false
+    if not inventory.add_item(item_id, amount):
+        return false
+    var remaining := int(stored[key]) - amount
+    if remaining <= 0:
+        stored.erase(key)
+    else:
+        stored[key] = remaining
+    chest.set_meta("chest_storage", stored)
+    storage_changed.emit()
+    return true
 
 func _create_piece(item_id: StringName) -> StaticBody3D:
     var data: Dictionary = PIECES[item_id]
@@ -225,6 +290,8 @@ func _create_piece(item_id: StringName) -> StaticBody3D:
     body.name = "Built_%s_%03d" % [String(item_id), placed_count + 1]
     body.add_to_group("wildroot_built_pieces")
     body.set_meta("building_item_id", item_id)
+    if item_id == &"wooden_chest":
+        body.set_meta("chest_storage", {})
     var collision := CollisionShape3D.new()
     var shape := BoxShape3D.new()
     shape.size = data["size"]
