@@ -17,11 +17,14 @@ class_name WildrootPlayerController
 @export var camera: Camera3D
 
 signal interaction_feedback(message: String)
+signal interaction_hint_changed(message: String)
 
 var gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 var run_requested: bool = false
 var movement_enabled: bool = true
 var inventory: WildrootInventory
+var _hint_refresh_timer: float = 0.0
+var _last_interaction_hint: String = ""
 
 func _ready() -> void:
     if not is_instance_valid(camera_pivot):
@@ -74,26 +77,52 @@ func _physics_process(delta: float) -> void:
 
     move_and_slide()
 
+    _hint_refresh_timer -= delta
+    if _hint_refresh_timer <= 0.0:
+        _hint_refresh_timer = 0.15
+        _update_interaction_hint()
+
     if Input.is_action_just_pressed("interact"):
         _try_interact()
 
-func _try_interact() -> void:
-    if not is_instance_valid(camera) or not is_instance_valid(inventory):
-        return
-    # Aim interaction from the camera centre so touch camera-look and
-    # the on-screen crosshair direction agree with what the player targets.
+func _get_interaction_target() -> Object:
+    if not is_instance_valid(camera):
+        return null
     var ray_start := camera.global_position
     var ray_direction := -camera.global_basis.z
     if ray_direction.length_squared() < 0.001:
         ray_direction = -global_basis.z
     ray_direction = ray_direction.normalized()
-    var ray_end := ray_start + ray_direction * 5.0
-    var query := PhysicsRayQueryParameters3D.create(ray_start, ray_end)
+    var query := PhysicsRayQueryParameters3D.create(ray_start, ray_start + ray_direction * 5.0)
     query.exclude = [get_rid()]
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
-    if hit.is_empty():
+    return hit.get("collider") if not hit.is_empty() else null
+
+func _update_interaction_hint() -> void:
+    var target := _get_interaction_target()
+    var hint := ""
+    if target is WildrootResourceNode:
+        var resource := target as WildrootResourceNode
+        hint = "TAP INTERACT  •  Collect %s" % String(resource.resource_id).replace("_", " ").capitalize()
+    elif target is WildrootPetCompanion:
+        var pet := target as WildrootPetCompanion
+        if pet.is_tamed:
+            hint = "%s  •  Your companion" % pet.display_name
+        else:
+            hint = "TAP INTERACT  •  Tame %s (%d %s)" % [
+                pet.display_name, pet.food_required, String(pet.preferred_food).replace("_", " ")
+            ]
+    if hint != _last_interaction_hint:
+        _last_interaction_hint = hint
+        interaction_hint_changed.emit(hint)
+
+func _try_interact() -> void:
+    if not is_instance_valid(camera) or not is_instance_valid(inventory):
         return
-    var target: Object = hit.get("collider")
+    # Use the same camera-centred target as the on-screen interaction hint.
+    var target: Object = _get_interaction_target()
+    if target == null:
+        return
     if target is WildrootResourceNode:
         var collected := (target as WildrootResourceNode).harvest(inventory)
         if collected > 0:
