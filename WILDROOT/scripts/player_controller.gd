@@ -78,8 +78,14 @@ func _physics_process(delta: float) -> void:
 func _try_interact() -> void:
     if not is_instance_valid(camera) or not is_instance_valid(inventory):
         return
-    var ray_start := global_position + Vector3.UP * 1.25
-    var ray_end := ray_start + (-global_basis.z * 3.0)
+    # Aim interaction from the camera centre so touch camera-look and
+    # the on-screen crosshair direction agree with what the player targets.
+    var ray_start := camera.global_position
+    var ray_direction := -camera.global_basis.z
+    if ray_direction.length_squared() < 0.001:
+        ray_direction = -global_basis.z
+    ray_direction = ray_direction.normalized()
+    var ray_end := ray_start + ray_direction * 5.0
     var query := PhysicsRayQueryParameters3D.create(ray_start, ray_end)
     query.exclude = [get_rid()]
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
