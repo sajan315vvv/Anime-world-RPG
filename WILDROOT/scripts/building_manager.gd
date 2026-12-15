@@ -152,6 +152,10 @@ func _update_preview() -> void:
         return
     preview_position.y = (min_height + max_height) * 0.5 + float(data["size"].y) * 0.5
     var snapped := _get_foundation_snap(preview_item, candidate)
+    if preview_item == &"wooden_corner_post" and snapped.is_empty():
+        preview_valid = false
+        preview_material.albedo_color = Color(0.95, 0.16, 0.12, 0.48)
+        return
     var snap_foundation: StaticBody3D = null
     if not snapped.is_empty():
         preview_position = snapped["position"]
@@ -422,6 +426,7 @@ func dismantle_nearest_piece(player: Node3D, inventory: WildrootInventory, max_d
         &"wooden_wall": {&"wood": 3},
         &"wooden_door": {&"wood": 2},
         &"wooden_window": {&"wood": 3},
+        &"wooden_corner_post": {&"wood": 1},
         &"wooden_roof": {&"wood": 4, &"fiber": 1},
         &"basic_shelter": {&"wood": 6, &"fiber": 3},
         &"wooden_chest": {&"wood": 4}
