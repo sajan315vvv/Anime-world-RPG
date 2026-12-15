@@ -19,7 +19,7 @@ var placed_count: int = 0
 var preview_item: StringName = &""
 var preview_player: Node3D
 var preview_inventory: WildrootInventory
-var preview_body: MeshInstance3D
+var preview_body: Node3D
 var preview_material: StandardMaterial3D
 var preview_valid: bool = false
 var preview_position: Vector3 = Vector3.ZERO
@@ -51,18 +51,40 @@ func start_preview(item_id: StringName, inventory: WildrootInventory, player: No
         placement_failed.emit(item_id, "World is unavailable.")
         return false
 
-    preview_body = MeshInstance3D.new()
-    var mesh := BoxMesh.new()
-    mesh.size = PIECES[item_id]["size"]
-    preview_body.mesh = mesh
+    preview_body = Node3D.new()
+    preview_body.name = "BuildingPreview"
     preview_material = StandardMaterial3D.new()
     preview_material.albedo_color = Color(0.2, 0.9, 0.35, 0.42)
     preview_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     preview_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-    preview_body.material_override = preview_material
+    _build_preview_meshes(item_id)
     world.add_child(preview_body)
     _update_preview()
     return true
+
+func _build_preview_meshes(item_id: StringName) -> void:
+    if item_id == &"wooden_door":
+        _add_preview_box(Vector3(0.22, 2.6, 0.22), Vector3(-0.89, 0.0, 0.0))
+        _add_preview_box(Vector3(0.22, 2.6, 0.22), Vector3(0.89, 0.0, 0.0))
+        _add_preview_box(Vector3(1.56, 0.22, 0.22), Vector3(0.0, 1.19, 0.0))
+    elif item_id == &"wooden_window":
+        _add_preview_box(Vector3(0.22, 3.0, 0.22), Vector3(-1.89, 0.0, 0.0))
+        _add_preview_box(Vector3(0.22, 3.0, 0.22), Vector3(1.89, 0.0, 0.0))
+        _add_preview_box(Vector3(3.56, 0.22, 0.22), Vector3(0.0, 1.39, 0.0))
+        _add_preview_box(Vector3(3.56, 0.22, 0.22), Vector3(0.0, -1.39, 0.0))
+    else:
+        _add_preview_box(PIECES[item_id]["size"], Vector3.ZERO)
+
+
+func _add_preview_box(component_size: Vector3, local_position: Vector3) -> void:
+    var mesh_instance := MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    mesh.size = component_size
+    mesh_instance.mesh = mesh
+    mesh_instance.material_override = preview_material
+    mesh_instance.position = local_position
+    preview_body.add_child(mesh_instance)
+
 
 func _update_preview() -> void:
     if not is_instance_valid(preview_body) or not is_instance_valid(preview_player):
