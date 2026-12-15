@@ -49,6 +49,7 @@
 - [x] Composite door/window previews and quarter-turn rotation handling.
 - [x] Snap wooden pieces to nearby floor edges and corners.
 - [x] Add a two-slope gabled wooden roof with a ridge cap; align the eaves to the top of the wall frame.
+- [x] Allow perpendicular wall/frame ends to meet at shared corners while still rejecting parallel overlaps and unrelated intersections.
 - [x] Ignore only the supporting floor/perimeter wall pieces during roof overlap checks, while keeping other obstacles blocking placement.
 - [ ] Validate roof joins, wall-corner seams, rotation, overlap rejection, and save/load in Godot runtime.
 - [ ] Test touch placement and performance on the target Android phone.
