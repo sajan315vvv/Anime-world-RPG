@@ -54,4 +54,4 @@
 - [ ] Validate roof joins, wall-corner seams, rotation, overlap rejection, and save/load in Godot runtime.
 - [ ] Test touch placement and performance on the target Android phone.
 
-**Latest code note:** Build #90 successfully imported the project and exported the Web artifact, but its GitHub Pages deploy job failed because Pages was not enabled (GitHub returned 404). The current roof/preview changes were committed after that run and still need a fresh Actions run plus in-game testing. The code-level checklist above is not a claim of runtime validation.
+**Latest code note (2026-12-15):** Build #96 successfully imported the project and exported the Web artifact; the deploy job failed with GitHub Pages 404 because Pages is not enabled for this repository. The roof, wall-corner, and camera-directed preview updates are committed, but still require in-game validation. Enable GitHub Pages in repository Settings → Pages → Build and deployment → Source: GitHub Actions to publish the Web build. The code-level checklist above is not a claim of runtime or Android validation.
