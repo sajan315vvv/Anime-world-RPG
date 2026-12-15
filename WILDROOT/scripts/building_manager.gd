@@ -200,11 +200,50 @@ func _update_preview() -> void:
                 support.global_position.z - snap_foundation.global_position.z)
             if support_delta.length() <= 2.65:
                 query.exclude.append(support.get_rid())
+    # Perpendicular wall/frame ends are allowed to meet at a shared corner.
+    # Parallel overlaps and intersections away from endpoints remain invalid.
+    if preview_item in [&"wooden_wall", &"wooden_door", &"wooden_window"]:
+        for node in get_tree().get_nodes_in_group("wildroot_built_pieces"):
+            if not node is StaticBody3D:
+                continue
+            var support := node as StaticBody3D
+            var support_id := StringName(support.get_meta("building_item_id", &""))
+            if support_id not in [&"wooden_wall", &"wooden_door", &"wooden_window"]:
+                continue
+            if _shares_perpendicular_wall_corner(support, preview_position, preview_rotation_y,
+                    float(data["size"].x)):
+                query.exclude.append(support.get_rid())
     query.collide_with_areas = false
     query.collide_with_bodies = true
     var overlaps := space.intersect_shape(query, 1)
     preview_valid = overlaps.is_empty()
     preview_material.albedo_color = Color(0.2, 0.9, 0.35, 0.42) if preview_valid else Color(0.95, 0.16, 0.12, 0.48)
+
+
+func _shares_perpendicular_wall_corner(existing: StaticBody3D, candidate_position: Vector3,
+        candidate_rotation: float, candidate_width: float) -> bool:
+    var existing_id := StringName(existing.get_meta("building_item_id", &""))
+    var existing_data: Dictionary = PIECES.get(existing_id, {})
+    if existing_data.is_empty():
+        return false
+    if absf(existing.global_position.y - candidate_position.y) > 0.35:
+        return false
+    var candidate_axis := Basis().rotated(Vector3.UP, candidate_rotation) * Vector3.RIGHT
+    var existing_axis := Basis().rotated(Vector3.UP, existing.rotation.y) * Vector3.RIGHT
+    if absf(candidate_axis.dot(existing_axis)) > 0.25:
+        return false
+    var candidate_half := candidate_width * 0.5
+    var existing_half := float(existing_data["size"].x) * 0.5
+    var candidate_a := candidate_position - candidate_axis * candidate_half
+    var candidate_b := candidate_position + candidate_axis * candidate_half
+    var existing_a := existing.global_position - existing_axis * existing_half
+    var existing_b := existing.global_position + existing_axis * existing_half
+    for a in [candidate_a, candidate_b]:
+        for b in [existing_a, existing_b]:
+            var separation := Vector2(a.x - b.x, a.z - b.z).length()
+            if separation <= 0.32:
+                return true
+    return false
 
 
 func _snap_to_existing_building(candidate: Vector3) -> void:
