@@ -369,10 +369,19 @@ func dismantle_nearest_piece(player: Node3D, inventory: WildrootInventory, max_d
         &"wooden_chest": {&"wood": 4}
     }
     var reward: Dictionary = refunds.get(item_id, {})
+    var new_slots := 0
     for refund_id in reward:
-        if not inventory.add_item(refund_id, int(reward[refund_id])):
-            placement_failed.emit(item_id, "Inventory is full. Make room before dismantling.")
+        var amount := int(reward[refund_id])
+        if inventory.get_item_count(refund_id) + amount > inventory.stack_limit:
+            placement_failed.emit(item_id, "A material stack is full. Make room before dismantling.")
             return false
+        if inventory.get_item_count(refund_id) == 0:
+            new_slots += 1
+    if new_slots > inventory.get_remaining_slots():
+        placement_failed.emit(item_id, "Inventory is full. Make room before dismantling.")
+        return false
+    for refund_id in reward:
+        inventory.add_item(refund_id, int(reward[refund_id]))
     var removed_position := nearest.global_position
     nearest.queue_free()
     placed_count = maxi(0, placed_count - 1)
