@@ -30,6 +30,12 @@ var pet_panel: PanelContainer
 var building_manager: WildrootBuildingManager
 var build_panel: PanelContainer
 var build_status: Label
+var storage_panel: PanelContainer
+var storage_status: Label
+var storage_inventory_list: VBoxContainer
+var storage_chest_list: VBoxContainer
+var active_chest: StaticBody3D
+var _storage_refresh_elapsed: float = 0.0
 var pet_list: VBoxContainer
 var _pet_refresh_elapsed: float = 0.0
 var _farm_refresh_elapsed: float = 0.0
@@ -100,6 +106,7 @@ func _ready() -> void:
     building_manager.name = "BuildingManager"
     add_child(building_manager)
     building_manager.piece_placed.connect(_on_build_piece_placed)
+    building_manager.storage_changed.connect(_refresh_storage_panel)
     building_manager.placement_failed.connect(_on_build_placement_failed)
     _build_build_panel()
     _connect_resource_feedback()
@@ -118,6 +125,11 @@ func _process(delta: float) -> void:
         if _pet_refresh_elapsed >= 1.0:
             _pet_refresh_elapsed = 0.0
             _refresh_pet_roster()
+    if is_instance_valid(storage_panel) and storage_panel.visible:
+        _storage_refresh_elapsed += delta
+        if _storage_refresh_elapsed >= 1.0:
+            _storage_refresh_elapsed = 0.0
+            _refresh_storage_panel()
     if not is_instance_valid(stats):
         return
     health_bar.value = stats.health
@@ -193,6 +205,100 @@ func _on_save_failed(reason: String) -> void:
 
 func _on_load_failed(reason: String) -> void:
     save_status.text = reason
+
+
+func _open_nearby_chest() -> void:
+    var player := get_node_or_null("/root/WILDROOT/Player") as Node3D
+    active_chest = building_manager.get_nearest_chest(player, 4.0) if is_instance_valid(building_manager) else null
+    if not is_instance_valid(active_chest):
+        build_status.text = "No chest nearby. Stand close to a placed chest."
+        return
+    if not is_instance_valid(storage_panel):
+        _build_storage_panel()
+    storage_panel.visible = true
+    build_panel.visible = false
+    _refresh_storage_panel()
+
+func _build_storage_panel() -> void:
+    storage_panel = PanelContainer.new()
+    storage_panel.name = "StoragePanel"
+    storage_panel.set_anchors_preset(Control.PRESET_CENTER)
+    storage_panel.position = Vector2(-170.0, -220.0)
+    storage_panel.size = Vector2(340.0, 440.0)
+    add_child(storage_panel)
+    var box := VBoxContainer.new()
+    storage_panel.add_child(box)
+    var title := Label.new()
+    title.text = "STORAGE CHEST"
+    box.add_child(title)
+    storage_status = Label.new()
+    storage_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    box.add_child(storage_status)
+    var inventory_title := Label.new()
+    inventory_title.text = "YOUR ITEMS — tap to store 1"
+    box.add_child(inventory_title)
+    storage_inventory_list = VBoxContainer.new()
+    box.add_child(storage_inventory_list)
+    var chest_title := Label.new()
+    chest_title.text = "CHEST ITEMS — tap to take 1"
+    box.add_child(chest_title)
+    storage_chest_list = VBoxContainer.new()
+    box.add_child(storage_chest_list)
+    var close := Button.new()
+    close.text = "CLOSE"
+    close.pressed.connect(func():
+        storage_panel.visible = false
+        active_chest = null
+    )
+    box.add_child(close)
+
+func _refresh_storage_panel() -> void:
+    if not is_instance_valid(storage_panel) or not storage_panel.visible:
+        return
+    if not is_instance_valid(active_chest):
+        storage_status.text = "Chest is no longer available."
+        storage_panel.visible = false
+        return
+    for child in storage_inventory_list.get_children():
+        child.queue_free()
+    for child in storage_chest_list.get_children():
+        child.queue_free()
+    var player := get_node_or_null("/root/WILDROOT/Player") as Node3D
+    if not is_instance_valid(player) or player.global_position.distance_to(active_chest.global_position) > 5.0:
+        storage_status.text = "Move closer to the chest."
+        return
+    storage_status.text = "Nearby chest ready. Each tap moves 1 item."
+    for item_id in inventory.items:
+        var amount := int(inventory.items[item_id])
+        var button := Button.new()
+        button.text = "Store %s  x%d" % [String(item_id).replace("_", " ").capitalize(), amount]
+        button.pressed.connect(_store_chest_item.bind(StringName(item_id)))
+        storage_inventory_list.add_child(button)
+    var stored := building_manager.get_chest_items(active_chest)
+    if stored.is_empty():
+        var empty := Label.new()
+        empty.text = "Chest is empty."
+        storage_chest_list.add_child(empty)
+    else:
+        for item_key in stored:
+            var button := Button.new()
+            button.text = "Take %s  x%d" % [String(item_key).replace("_", " ").capitalize(), int(stored[item_key])]
+            button.pressed.connect(_take_chest_item.bind(StringName(item_key)))
+            storage_chest_list.add_child(button)
+
+func _store_chest_item(item_id: StringName) -> void:
+    if building_manager.store_item(active_chest, inventory, item_id, 1):
+        _refresh_inventory()
+        _refresh_storage_panel()
+    else:
+        storage_status.text = "Could not store item. Check chest space and inventory."
+
+func _take_chest_item(item_id: StringName) -> void:
+    if building_manager.take_item(active_chest, inventory, item_id, 1):
+        _refresh_inventory()
+        _refresh_storage_panel()
+    else:
+        storage_status.text = "Could not take item. Your inventory may be full."
 
 func _build_action_buttons() -> void:
     var actions := HBoxContainer.new()
@@ -703,7 +809,13 @@ func _build_build_panel() -> void:
         piece_button.pressed.connect(_place_building_piece.bind(entry[0]))
         box.add_child(piece_button)
 
-    var rotate_button := Button.new()
+
+    var storage_button := Button.new()
+    storage_button.text = "OPEN NEARBY CHEST"
+    storage_button.custom_minimum_size.y = 42.0
+    storage_button.pressed.connect(_open_nearby_chest)
+    box.add_child(storage_button)
+\n    var rotate_button := Button.new()
     rotate_button.text = "ROTATE 90°"
     rotate_button.pressed.connect(_rotate_building_preview)
     box.add_child(rotate_button)
