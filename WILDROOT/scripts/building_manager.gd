@@ -7,7 +7,7 @@ signal storage_changed
 
 const PIECES := {
     &"wooden_floor": {"size": Vector3(4.0, 0.22, 4.0), "color": Color(0.43, 0.27, 0.13)},
-    &"wooden_wall": {"size": Vector3(4.0, 3.0, 0.22), "color": Color(0.50, 0.32, 0.17)},
+    &"wooden_wall": {"size": Vector3(4.0, 3.0, 0.22), "color": Color(0.50, 0.32, 0.17)},\n    &"wooden_window": {"size": Vector3(4.0, 3.0, 0.22), "color": Color(0.42, 0.29, 0.16)},
     &"wooden_door": {"size": Vector3(2.0, 2.6, 0.22), "color": Color(0.30, 0.19, 0.10)},
     &"wooden_roof": {"size": Vector3(4.0, 0.22, 4.0), "color": Color(0.25, 0.18, 0.12)},
     &"basic_shelter": {"size": Vector3(4.0, 2.8, 4.0), "color": Color(0.38, 0.25, 0.14)},
@@ -179,7 +179,7 @@ func _snap_to_existing_building(candidate: Vector3) -> void:
         else:
             candidate.z = best_floor.global_position.z + (4.0 if delta.y >= 0.0 else -4.0)
             candidate.x = best_floor.global_position.x
-    elif preview_item == &"wooden_wall" or preview_item == &"wooden_door":
+    elif preview_item == &"wooden_wall" or preview_item == &"wooden_door" or preview_item == &"wooden_window":
         if absf(delta.x) >= absf(delta.y):
             candidate.x = best_floor.global_position.x + (2.11 if delta.x >= 0.0 else -2.11)
             candidate.z = best_floor.global_position.z
@@ -215,7 +215,7 @@ func _get_foundation_snap(item_id: StringName, candidate: Vector3) -> Dictionary
         return {"position": Vector3(nearest_roof_floor.global_position.x, roof_y,
             nearest_roof_floor.global_position.z),
             "rotation_y": nearest_roof_floor.rotation.y, "foundation": nearest_roof_floor}
-    if item_id not in [&"wooden_floor", &"wooden_wall", &"wooden_door"]:
+    if item_id not in [&"wooden_floor", &"wooden_wall", &"wooden_door", &"wooden_window"]:
         return {}
     var nearest_floor: StaticBody3D = null
     var nearest_distance := 3.2
@@ -467,7 +467,7 @@ func _create_piece(item_id: StringName) -> StaticBody3D:
             Vector3(0.0, 1.19, 0.0), data["color"])
         return body
 
-    _add_box_component(body, data["size"], Vector3.ZERO, data["color"])
+    if item_id == &"wooden_window":\n        # Four frame pieces leave a broad window opening.\n        _add_box_component(body, Vector3(0.22, 3.0, 0.22), Vector3(-1.89, 0.0, 0.0), data["color"])\n        _add_box_component(body, Vector3(0.22, 3.0, 0.22), Vector3(1.89, 0.0, 0.0), data["color"])\n        _add_box_component(body, Vector3(3.56, 0.22, 0.22), Vector3(0.0, 1.39, 0.0), data["color"])\n        _add_box_component(body, Vector3(3.56, 0.22, 0.22), Vector3(0.0, -1.39, 0.0), data["color"])\n        return body\n\n    _add_box_component(body, data["size"], Vector3.ZERO, data["color"])
     return body
 
 func _add_box_component(parent: StaticBody3D, component_size: Vector3,
