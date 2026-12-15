@@ -138,10 +138,37 @@ func _update_wild_behavior(delta: float) -> void:
             _wild_target = _wild_home + Vector3(cos(angle) * distance, 0.0, sin(angle) * distance)
             _wild_wait = randf_range(wild_idle_min, wild_idle_max)
         return
-    var direction := to_target.normalized()
+    var direction := _get_clear_direction(to_target.normalized(), wild_wander_speed)
+    if direction == Vector3.ZERO:
+        _wild_target = _wild_home + Vector3(
+            _rng_range(-wild_wander_radius, wild_wander_radius), 0.0,
+            _rng_range(-wild_wander_radius, wild_wander_radius)
+        )
+        _wild_wait = randf_range(wild_idle_min, wild_idle_max)
+        velocity.x = 0.0
+        velocity.z = 0.0
+        return
     velocity.x = direction.x * wild_wander_speed
     velocity.z = direction.z * wild_wander_speed
     rotation.y = atan2(-direction.x, -direction.z)
+
+func _rng_range(min_value: float, max_value: float) -> float:
+    return randf_range(min_value, max_value)
+
+func _get_clear_direction(desired: Vector3, speed: float) -> Vector3:
+    var step_distance := maxf(speed * get_physics_process_delta_time() * 4.0, 0.25)
+    var candidates := [
+        desired,
+        desired.rotated(Vector3.UP, deg_to_rad(55.0)),
+        desired.rotated(Vector3.UP, deg_to_rad(-55.0)),
+        desired.rotated(Vector3.UP, deg_to_rad(110.0)),
+        desired.rotated(Vector3.UP, deg_to_rad(-110.0))
+    ]
+    for candidate: Vector3 in candidates:
+        var motion := candidate.normalized() * step_distance
+        if not test_move(global_transform, motion):
+            return candidate.normalized()
+    return Vector3.ZERO
 
 func _physics_process(delta: float) -> void:
     if not is_tamed or not is_instance_valid(pet_owner):
@@ -153,10 +180,14 @@ func _physics_process(delta: float) -> void:
     var offset := pet_owner.global_position - global_position
     offset.y = 0.0
     if offset.length() > follow_distance:
-        var direction := offset.normalized()
-        velocity.x = direction.x * follow_speed
-        velocity.z = direction.z * follow_speed
-        rotation.y = atan2(-direction.x, -direction.z)
+        var direction := _get_clear_direction(offset.normalized(), follow_speed)
+        if direction == Vector3.ZERO:
+            velocity.x = 0.0
+            velocity.z = 0.0
+        else:
+            velocity.x = direction.x * follow_speed
+            velocity.z = direction.z * follow_speed
+            rotation.y = atan2(-direction.x, -direction.z)
     else:
         velocity.x = move_toward(velocity.x, 0.0, follow_speed * delta)
         velocity.z = move_toward(velocity.z, 0.0, follow_speed * delta)
