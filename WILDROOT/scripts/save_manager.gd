@@ -10,7 +10,8 @@ const SAVE_PATH := "user://wildroot_save.json"
 const SAVE_VERSION := 2
 
 func save_game(survival: WildrootSurvivalStats, inventory: WildrootInventory,
-        player: Node3D = null, farming: WildrootFarmingManager = null,\n        building: WildrootBuildingManager = null) -> bool:
+        player: Node3D = null, farming: WildrootFarmingManager = null,
+        building: WildrootBuildingManager = null) -> bool:
     if not is_instance_valid(survival) or not is_instance_valid(inventory):
         save_failed.emit("Required game data component is missing.")
         return false
@@ -25,7 +26,8 @@ func save_game(survival: WildrootSurvivalStats, inventory: WildrootInventory,
             "temperature": survival.temperature
         },
         "inventory": inventory.get_save_data(),
-        "farming": farming.get_save_data() if is_instance_valid(farming) else {},\n        "buildings": building.get_save_data() if is_instance_valid(building) else {},
+        "farming": farming.get_save_data() if is_instance_valid(farming) else {},
+        "buildings": building.get_save_data() if is_instance_valid(building) else {},
         "pets": _collect_group_save_data("wildroot_pets"),
         "resources": _collect_group_save_data("wildroot_resources"),
         "player": {}
