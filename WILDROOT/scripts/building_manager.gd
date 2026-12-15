@@ -74,6 +74,7 @@ func _update_preview() -> void:
     var candidate := preview_player.global_position + forward * 5.0
     candidate.x = snappedf(candidate.x, 2.0)
     candidate.z = snappedf(candidate.z, 2.0)
+    _snap_to_existing_building(candidate)
 
     var space := preview_player.get_world_3d().direct_space_state
     var ray := PhysicsRayQueryParameters3D.create(
@@ -140,6 +141,46 @@ func _update_preview() -> void:
     var overlaps := space.intersect_shape(query, 1)
     preview_valid = overlaps.is_empty()
     preview_material.albedo_color = Color(0.2, 0.9, 0.35, 0.42) if preview_valid else Color(0.95, 0.16, 0.12, 0.48)
+
+
+func _snap_to_existing_building(candidate: Vector3) -> void:
+    # Floors snap edge-to-edge; walls and doors snap to the perimeter of a nearby floor.
+    var best_floor: StaticBody3D = null
+    var best_distance := 7.0
+    for node in get_tree().get_nodes_in_group("wildroot_built_pieces"):
+        if not node is StaticBody3D:
+            continue
+        var piece := node as StaticBody3D
+        if StringName(piece.get_meta("building_item_id", &"")) != &"wooden_floor":
+            continue
+        var flat_delta := Vector2(candidate.x - piece.global_position.x, candidate.z - piece.global_position.z)
+        var distance := flat_delta.length()
+        if distance < best_distance:
+            best_distance = distance
+            best_floor = piece
+    if not is_instance_valid(best_floor):
+        return
+
+    var delta := Vector2(candidate.x - best_floor.global_position.x, candidate.z - best_floor.global_position.z)
+    if preview_item == &"wooden_floor":
+        if absf(delta.x) >= absf(delta.y):
+            candidate.x = best_floor.global_position.x + (4.0 if delta.x >= 0.0 else -4.0)
+            candidate.z = best_floor.global_position.z
+        else:
+            candidate.z = best_floor.global_position.z + (4.0 if delta.y >= 0.0 else -4.0)
+            candidate.x = best_floor.global_position.x
+    elif preview_item == &"wooden_wall" or preview_item == &"wooden_door":
+        if absf(delta.x) >= absf(delta.y):
+            candidate.x = best_floor.global_position.x + (2.11 if delta.x >= 0.0 else -2.11)
+            candidate.z = best_floor.global_position.z
+            preview_rotation_y = PI * 0.5
+        else:
+            candidate.z = best_floor.global_position.z + (2.11 if delta.y >= 0.0 else -2.11)
+            candidate.x = best_floor.global_position.x
+            preview_rotation_y = 0.0
+        candidate.y = best_floor.global_position.y + 1.5
+    candidate.x = snappedf(candidate.x, 0.5)
+    candidate.z = snappedf(candidate.z, 0.5)
 
 func rotate_preview_clockwise() -> void:
     if preview_item == &"":
