@@ -457,19 +457,35 @@ func _create_piece(item_id: StringName) -> StaticBody3D:
     body.set_meta("building_item_id", item_id)
     if item_id == &"wooden_chest":
         body.set_meta("chest_storage", {})
+    if item_id == &"wooden_door":
+        # Three separate frame pieces leave a walk-through opening.
+        _add_box_component(body, Vector3(0.22, 2.6, 0.22),
+            Vector3(-0.89, 0.0, 0.0), data["color"])
+        _add_box_component(body, Vector3(0.22, 2.6, 0.22),
+            Vector3(0.89, 0.0, 0.0), data["color"])
+        _add_box_component(body, Vector3(1.56, 0.22, 0.22),
+            Vector3(0.0, 1.19, 0.0), data["color"])
+        return body
+
+    _add_box_component(body, data["size"], Vector3.ZERO, data["color"])
+    return body
+
+func _add_box_component(parent: StaticBody3D, component_size: Vector3,
+        local_position: Vector3, component_color: Color) -> void:
     var collision := CollisionShape3D.new()
     var shape := BoxShape3D.new()
-    shape.size = data["size"]
+    shape.size = component_size
     collision.shape = shape
-    body.add_child(collision)
+    collision.position = local_position
+    parent.add_child(collision)
 
     var mesh_instance := MeshInstance3D.new()
     var mesh := BoxMesh.new()
-    mesh.size = data["size"]
+    mesh.size = component_size
     var material := StandardMaterial3D.new()
-    material.albedo_color = data["color"]
+    material.albedo_color = component_color
     material.roughness = 0.95
     mesh.material = material
     mesh_instance.mesh = mesh
-    body.add_child(mesh_instance)
-    return body
+    mesh_instance.position = local_position
+    parent.add_child(mesh_instance)
