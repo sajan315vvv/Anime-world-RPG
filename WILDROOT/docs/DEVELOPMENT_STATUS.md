@@ -94,3 +94,8 @@ The latest recorded completed GitHub Actions run before the current animal-wande
 ### Mobile building menu layout
 - HOME BUILDING panel now uses a dedicated vertical ScrollContainer for all building-piece and action buttons, so the full list remains reachable on shorter mobile screens instead of overflowing the fixed panel.
 - Panel height is 560 logical pixels with a 430-pixel options scroll area; actual scaling and touch behavior still require device testing.
+
+### Wooden corner post connector
+- Added a craftable decorative wooden corner post (3 wood) that snaps to one of the four corners of a nearby wooden floor and aligns with the floor rotation.
+- The post is visual-only (no collision) so it can dress the junction between perpendicular wall ends without blocking later wall placement. It cannot be placed without a floor snap; dismantling refunds 1 wood.
+- Added the item to the crafting and HOME BUILDING menus. Preview uses the post's simple box shape. Runtime placement, overlap behavior and save/load still require Godot and device testing.
