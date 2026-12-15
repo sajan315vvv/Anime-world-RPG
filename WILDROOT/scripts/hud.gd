@@ -40,6 +40,7 @@ var pet_list: VBoxContainer
 var _pet_refresh_elapsed: float = 0.0
 var _farm_refresh_elapsed: float = 0.0
 var _farm_visuals: Dictionary = {}
+var interaction_prompt: Label
 
 const RECIPE_LABELS := {
     &"campfire": "Campfire  |  Wood 5 + Stone 3",
@@ -69,6 +70,8 @@ func _ready() -> void:
         inventory = player.get_node_or_null("Inventory") as WildrootInventory
         if player.has_signal("interaction_feedback"):
             player.connect("interaction_feedback", Callable(self, "_on_player_interaction_feedback"))
+        if player.has_signal("interaction_hint_changed"):
+            player.connect("interaction_hint_changed", Callable(self, "_on_interaction_hint_changed"))
 
     crafting_manager = WildrootCraftingManager.new()
     crafting_manager.name = "CraftingManager"
@@ -94,6 +97,7 @@ func _ready() -> void:
     save_manager.save_completed.connect(_on_save_completed)
     save_manager.save_failed.connect(_on_save_failed)
     save_manager.load_failed.connect(_on_load_failed)
+    _build_interaction_prompt()
     _build_save_controls()
     _build_action_buttons()
     _build_inventory_panel()
@@ -919,3 +923,24 @@ func _on_build_placement_failed(_item_id: StringName, reason: String) -> void:
 func _on_player_interaction_feedback(message: String) -> void:
     if is_instance_valid(status_label):
         status_label.text = message
+
+
+func _build_interaction_prompt() -> void:
+    interaction_prompt = Label.new()
+    interaction_prompt.name = "InteractionPrompt"
+    interaction_prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+    interaction_prompt.position = Vector2(-190.0, -112.0)
+    interaction_prompt.size = Vector2(380.0, 42.0)
+    interaction_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    interaction_prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    interaction_prompt.add_theme_font_size_override("font_size", 18)
+    interaction_prompt.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
+    interaction_prompt.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.9))
+    interaction_prompt.add_theme_constant_override("shadow_offset_x", 2)
+    interaction_prompt.add_theme_constant_override("shadow_offset_y", 2)
+    interaction_prompt.text = ""
+    add_child(interaction_prompt)
+
+func _on_interaction_hint_changed(message: String) -> void:
+    if is_instance_valid(interaction_prompt):
+        interaction_prompt.text = message
