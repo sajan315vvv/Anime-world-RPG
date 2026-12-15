@@ -123,7 +123,14 @@ func _update_preview() -> void:
         preview_material.albedo_color = Color(0.95, 0.16, 0.12, 0.48)
         return
     preview_position.y = (min_height + max_height) * 0.5 + float(data["size"].y) * 0.5
+    var snapped := _get_foundation_snap(preview_item, candidate)
+    var snap_foundation: StaticBody3D = null
+    if not snapped.is_empty():
+        preview_position = snapped["position"]
+        preview_rotation_y = float(snapped["rotation_y"])
+        snap_foundation = snapped["foundation"]
     preview_body.global_position = preview_position
+    preview_body.rotation.y = preview_rotation_y
 
     var check_shape := BoxShape3D.new()
     check_shape.size = Vector3(
@@ -136,6 +143,8 @@ func _update_preview() -> void:
     query.transform = Transform3D(Basis().rotated(Vector3.UP, preview_rotation_y),
         preview_position + Vector3.UP * 0.10)
     query.exclude = [preview_player.get_rid()]
+    if is_instance_valid(snap_foundation):
+        query.exclude.append(snap_foundation.get_rid())
     query.collide_with_areas = false
     query.collide_with_bodies = true
     var overlaps := space.intersect_shape(query, 1)
@@ -181,6 +190,52 @@ func _snap_to_existing_building(candidate: Vector3) -> void:
         candidate.y = best_floor.global_position.y + 1.5
     candidate.x = snappedf(candidate.x, 0.5)
     candidate.z = snappedf(candidate.z, 0.5)
+
+
+func _get_foundation_snap(item_id: StringName, candidate: Vector3) -> Dictionary:
+    # Floors connect edge-to-edge. Walls and doors attach to a nearby floor edge.
+    if item_id not in [&"wooden_floor", &"wooden_wall", &"wooden_door"]:
+        return {}
+    var nearest_floor: StaticBody3D = null
+    var nearest_distance := 3.2
+    for node in get_tree().get_nodes_in_group("wildroot_built_pieces"):
+        if not node is StaticBody3D:
+            continue
+        var piece := node as StaticBody3D
+        if StringName(piece.get_meta("building_item_id", &"")) != &"wooden_floor":
+            continue
+        var distance := Vector2(candidate.x - piece.global_position.x,
+            candidate.z - piece.global_position.z).length()
+        if distance < nearest_distance:
+            nearest_distance = distance
+            nearest_floor = piece
+    if not is_instance_valid(nearest_floor):
+        return {}
+
+    var floor_basis := Basis().rotated(Vector3.UP, nearest_floor.rotation.y)
+    var local_delta := floor_basis.inverse() * (candidate - nearest_floor.global_position)
+    var side_offset := Vector3.ZERO
+    var result_rotation := nearest_floor.rotation.y
+    if item_id == &"wooden_floor":
+        if absf(local_delta.x) > absf(local_delta.z):
+            side_offset.x = signf(local_delta.x if not is_zero_approx(local_delta.x) else 1.0) * 4.0
+            result_rotation = nearest_floor.rotation.y
+        else:
+            side_offset.z = signf(local_delta.z if not is_zero_approx(local_delta.z) else 1.0) * 4.0
+            result_rotation = nearest_floor.rotation.y
+        var floor_position := nearest_floor.global_position + floor_basis * side_offset
+        return {"position": Vector3(floor_position.x, nearest_floor.global_position.y, floor_position.z),
+            "rotation_y": result_rotation, "foundation": nearest_floor}
+    if absf(local_delta.x) > absf(local_delta.z):
+        side_offset.x = signf(local_delta.x if not is_zero_approx(local_delta.x) else 1.0) * 2.0
+        result_rotation += PI * 0.5
+    else:
+        side_offset.z = signf(local_delta.z if not is_zero_approx(local_delta.z) else 1.0) * 2.0
+    var wall_position := nearest_floor.global_position + floor_basis * side_offset
+    var floor_top := nearest_floor.global_position.y + 0.11
+    var wall_height := float(PIECES[item_id]["size"].y)
+    wall_position.y = floor_top + wall_height * 0.5
+    return {"position": wall_position, "rotation_y": result_rotation, "foundation": nearest_floor}
 
 func rotate_preview_clockwise() -> void:
     if preview_item == &"":
