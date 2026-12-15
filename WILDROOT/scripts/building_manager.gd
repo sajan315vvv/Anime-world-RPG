@@ -7,7 +7,8 @@ signal storage_changed
 
 const PIECES := {
     &"wooden_floor": {"size": Vector3(4.0, 0.22, 4.0), "color": Color(0.43, 0.27, 0.13)},
-    &"wooden_wall": {"size": Vector3(4.0, 3.0, 0.22), "color": Color(0.50, 0.32, 0.17)},\n    &"wooden_window": {"size": Vector3(4.0, 3.0, 0.22), "color": Color(0.42, 0.29, 0.16)},
+    &"wooden_wall": {"size": Vector3(4.0, 3.0, 0.22), "color": Color(0.50, 0.32, 0.17)},
+    &"wooden_window": {"size": Vector3(4.0, 3.0, 0.22), "color": Color(0.42, 0.29, 0.16)},
     &"wooden_door": {"size": Vector3(2.0, 2.6, 0.22), "color": Color(0.30, 0.19, 0.10)},
     &"wooden_roof": {"size": Vector3(4.0, 0.22, 4.0), "color": Color(0.25, 0.18, 0.12)},
     &"basic_shelter": {"size": Vector3(4.0, 2.8, 4.0), "color": Color(0.38, 0.25, 0.14)},
@@ -467,7 +468,15 @@ func _create_piece(item_id: StringName) -> StaticBody3D:
             Vector3(0.0, 1.19, 0.0), data["color"])
         return body
 
-    if item_id == &"wooden_window":\n        # Four frame pieces leave a broad window opening.\n        _add_box_component(body, Vector3(0.22, 3.0, 0.22), Vector3(-1.89, 0.0, 0.0), data["color"])\n        _add_box_component(body, Vector3(0.22, 3.0, 0.22), Vector3(1.89, 0.0, 0.0), data["color"])\n        _add_box_component(body, Vector3(3.56, 0.22, 0.22), Vector3(0.0, 1.39, 0.0), data["color"])\n        _add_box_component(body, Vector3(3.56, 0.22, 0.22), Vector3(0.0, -1.39, 0.0), data["color"])\n        return body\n\n    _add_box_component(body, data["size"], Vector3.ZERO, data["color"])
+    if item_id == &"wooden_window":
+        # Four frame pieces leave a broad window opening.
+        _add_box_component(body, Vector3(0.22, 3.0, 0.22), Vector3(-1.89, 0.0, 0.0), data["color"])
+        _add_box_component(body, Vector3(0.22, 3.0, 0.22), Vector3(1.89, 0.0, 0.0), data["color"])
+        _add_box_component(body, Vector3(3.56, 0.22, 0.22), Vector3(0.0, 1.39, 0.0), data["color"])
+        _add_box_component(body, Vector3(3.56, 0.22, 0.22), Vector3(0.0, -1.39, 0.0), data["color"])
+        return body
+
+    _add_box_component(body, data["size"], Vector3.ZERO, data["color"])
     return body
 
 func _add_box_component(parent: StaticBody3D, component_size: Vector3,
