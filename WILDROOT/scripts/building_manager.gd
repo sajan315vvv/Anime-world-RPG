@@ -11,7 +11,8 @@ const PIECES := {
     &"wooden_window": {"size": Vector3(4.0, 3.0, 0.22), "color": Color(0.42, 0.29, 0.16)},
     &"wooden_corner_post": {"size": Vector3(0.28, 3.0, 0.28), "color": Color(0.30, 0.18, 0.09)},
     &"wooden_door": {"size": Vector3(2.0, 2.6, 0.22), "color": Color(0.30, 0.19, 0.10)},
-    &"wooden_roof": {"size": Vector3(4.0, 0.22, 4.0), "color": Color(0.25, 0.18, 0.12)},
+    &"wooden_roof": {"size": Vector3(4.4, 1.2, 4.4), "color": Color(0.25, 0.18, 0.12)},
+
     &"basic_shelter": {"size": Vector3(4.0, 2.8, 4.0), "color": Color(0.38, 0.25, 0.14)},
     &"wooden_chest": {"size": Vector3(1.2, 0.9, 0.9), "color": Color(0.34, 0.20, 0.09)}
 }
@@ -26,6 +27,9 @@ var preview_valid: bool = false
 var preview_position: Vector3 = Vector3.ZERO
 var preview_rotation_y: float = 0.0
 var preview_rotation_offset: float = 0.0
+
+const ROOF_PITCH: float = 0.436332
+const ROOF_PANEL_SIZE := Vector3(4.4, 0.18, 2.45)
 
 func _process(_delta: float) -> void:
     if preview_item != &"" and is_instance_valid(preview_player):
@@ -66,7 +70,11 @@ func start_preview(item_id: StringName, inventory: WildrootInventory, player: No
     return true
 
 func _build_preview_meshes(item_id: StringName) -> void:
-    if item_id == &"wooden_door":
+    if item_id == &"wooden_roof":
+        _add_preview_box(ROOF_PANEL_SIZE, Vector3(0.0, 0.45, -1.0), Vector3(-ROOF_PITCH, 0.0, 0.0))
+        _add_preview_box(ROOF_PANEL_SIZE, Vector3(0.0, 0.45, 1.0), Vector3(ROOF_PITCH, 0.0, 0.0))
+        _add_preview_box(Vector3(4.5, 0.16, 0.25), Vector3(0.0, 1.0, 0.0))
+    elif item_id == &"wooden_door":
         _add_preview_box(Vector3(0.22, 2.6, 0.22), Vector3(-0.89, 0.0, 0.0))
         _add_preview_box(Vector3(0.22, 2.6, 0.22), Vector3(0.89, 0.0, 0.0))
         _add_preview_box(Vector3(1.56, 0.22, 0.22), Vector3(0.0, 1.19, 0.0))
@@ -79,13 +87,14 @@ func _build_preview_meshes(item_id: StringName) -> void:
         _add_preview_box(PIECES[item_id]["size"], Vector3.ZERO)
 
 
-func _add_preview_box(component_size: Vector3, local_position: Vector3) -> void:
+func _add_preview_box(component_size: Vector3, local_position: Vector3, local_rotation: Vector3 = Vector3.ZERO) -> void:
     var mesh_instance := MeshInstance3D.new()
     var mesh := BoxMesh.new()
     mesh.size = component_size
     mesh_instance.mesh = mesh
     mesh_instance.material_override = preview_material
     mesh_instance.position = local_position
+    mesh_instance.rotation = local_rotation
     preview_body.add_child(mesh_instance)
 
 
@@ -177,9 +186,20 @@ func _update_preview() -> void:
     query.exclude = [preview_player.get_rid()]
     if is_instance_valid(snap_foundation):
         query.exclude.append(snap_foundation.get_rid())
-    # Corner posts are decorative trim and may intentionally touch both wall ends.
-    if preview_item == &"wooden_corner_post":
-        query.collide_with_bodies = false
+    # A roof is supported by the perimeter wall/frame pieces around its floor.
+    # Ignore only those nearby supports; other roofs and obstacles still block placement.
+    if preview_item == &"wooden_roof" and is_instance_valid(snap_foundation):
+        for node in get_tree().get_nodes_in_group("wildroot_built_pieces"):
+            if not node is StaticBody3D or node == snap_foundation:
+                continue
+            var support := node as StaticBody3D
+            var support_id := StringName(support.get_meta("building_item_id", &""))
+            if support_id not in [&"wooden_wall", &"wooden_door", &"wooden_window"]:
+                continue
+            var support_delta := Vector2(support.global_position.x - snap_foundation.global_position.x,
+                support.global_position.z - snap_foundation.global_position.z)
+            if support_delta.length() <= 2.65:
+                query.exclude.append(support.get_rid())
     query.collide_with_areas = false
     query.collide_with_bodies = true
     var overlaps := space.intersect_shape(query, 1)
@@ -245,7 +265,8 @@ func _get_foundation_snap(item_id: StringName, candidate: Vector3) -> Dictionary
                 nearest_roof_floor = piece
         if not is_instance_valid(nearest_roof_floor):
             return {}
-        var roof_y := nearest_roof_floor.global_position.y + 0.11 + 3.0 + 0.11
+        # Eaves sit exactly on the top edge of a standard 3 m wall.
+        var roof_y := nearest_roof_floor.global_position.y + 0.11 + 3.0
         return {"position": Vector3(nearest_roof_floor.global_position.x, roof_y,
             nearest_roof_floor.global_position.z),
             "rotation_y": nearest_roof_floor.rotation.y, "foundation": nearest_roof_floor}
@@ -530,6 +551,13 @@ func _create_piece(item_id: StringName) -> StaticBody3D:
             Vector3(0.0, 1.19, 0.0), data["color"])
         return body
 
+    if item_id == &"wooden_roof":
+        # Two sloped roof planes form a lightweight gable with a capped ridge.
+        _add_box_component(body, ROOF_PANEL_SIZE, Vector3(0.0, 0.45, -1.0), data["color"], Vector3(-ROOF_PITCH, 0.0, 0.0))
+        _add_box_component(body, ROOF_PANEL_SIZE, Vector3(0.0, 0.45, 1.0), data["color"], Vector3(ROOF_PITCH, 0.0, 0.0))
+        _add_box_component(body, Vector3(4.5, 0.16, 0.25), Vector3(0.0, 1.0, 0.0), data["color"])
+        return body
+
     if item_id == &"wooden_corner_post":
         # Decorative corner post: visual only so it does not block wall placement.
         var post_mesh := BoxMesh.new()
@@ -554,12 +582,14 @@ func _create_piece(item_id: StringName) -> StaticBody3D:
     return body
 
 func _add_box_component(parent: StaticBody3D, component_size: Vector3,
-        local_position: Vector3, component_color: Color) -> void:
+        local_position: Vector3, component_color: Color,
+        local_rotation: Vector3 = Vector3.ZERO) -> void:
     var collision := CollisionShape3D.new()
     var shape := BoxShape3D.new()
     shape.size = component_size
     collision.shape = shape
     collision.position = local_position
+    collision.rotation = local_rotation
     parent.add_child(collision)
 
     var mesh_instance := MeshInstance3D.new()
@@ -571,4 +601,5 @@ func _add_box_component(parent: StaticBody3D, component_size: Vector3,
     mesh.material = material
     mesh_instance.mesh = mesh
     mesh_instance.position = local_position
+    mesh_instance.rotation = local_rotation
     parent.add_child(mesh_instance)
