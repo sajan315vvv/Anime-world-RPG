@@ -69,3 +69,9 @@ The latest recorded completed GitHub Actions run before the current animal-wande
 - Added the roof to the HUD crafting labels and building menu.
 - Roof preview snaps above a nearby wooden floor foundation, aligned to that floor's rotation.
 - This is a single flat roof panel prototype; pitched roofs, multi-panel roof coverage, wall-corner snapping, doorway openings, and runtime validation remain incomplete.
+
+### Building dismantle prototype
+- Added a HUD action to dismantle the nearest placed piece within 4m.
+- Returns partial crafting materials after checking all required inventory stacks and slots first.
+- Refuses to dismantle a chest while it contains stored items, preventing accidental loss.
+- This remains a prototype; refund balance and runtime behavior need testing.
