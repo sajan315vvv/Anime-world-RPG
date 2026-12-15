@@ -60,5 +60,5 @@ The latest recorded completed GitHub Actions run before the current animal-wande
 1. Verify pet/resource save-load changes, resource visuals and roster UI in CI and in a running Godot build.
 2. Add food gathering and cooking so every starter pet can be tamed through normal play.
 3. Improve animal obstacle avoidance and ecology; replace the procedural trail landmark with finished art later.
-4. Test the building preview/rotation/overlap checks, chest deposit/withdraw, and building save/load in a running game; then add assembled house snapping.
+4. Test the building preview/rotation/overlap checks, chest deposit/withdraw, and building save/load in a running game; then improve modular wall/door/roof snapping and add dismantling.
 5. Improve character models, animations and camera controls.
