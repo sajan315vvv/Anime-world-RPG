@@ -75,3 +75,9 @@ The latest recorded completed GitHub Actions run before the current animal-wande
 - Returns partial crafting materials after checking all required inventory stacks and slots first.
 - Refuses to dismantle a chest while it contains stored items, preventing accidental loss.
 - This remains a prototype; refund balance and runtime behavior need testing.
+
+### Doorway and building controls update
+- Wooden Door now creates two side posts and a top lintel instead of a solid blocking slab, leaving a walk-through opening in the built structure.
+- Moved DISMANTLE NEAREST from the Inventory panel into HOME BUILDING so its status feedback is visible in the correct panel.
+- Placement preview still uses a simple full-size translucent box for the door frame; visual preview does not yet match the final three-piece frame.
+- No in-game runtime validation has been performed yet.
