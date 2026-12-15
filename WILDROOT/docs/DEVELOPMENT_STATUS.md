@@ -62,3 +62,10 @@ The latest recorded completed GitHub Actions run before the current animal-wande
 3. Improve animal obstacle avoidance and ecology; replace the procedural trail landmark with finished art later.
 4. Test the building preview/rotation/overlap checks, chest deposit/withdraw, and building save/load in a running game; then improve modular wall/door/roof snapping and add dismantling.
 5. Improve character models, animations and camera controls.
+
+### Wooden roof starter piece
+- Added a low-poly placeholder `wooden_roof` build piece (4m × 0.22m × 4m).
+- Added crafting recipe: 8 wood + 2 fiber.
+- Added the roof to the HUD crafting labels and building menu.
+- Roof preview snaps above a nearby wooden floor foundation, aligned to that floor's rotation.
+- This is a single flat roof panel prototype; pitched roofs, multi-panel roof coverage, wall-corner snapping, doorway openings, and runtime validation remain incomplete.
