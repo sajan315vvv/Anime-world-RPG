@@ -14,6 +14,7 @@ func _ready() -> void:
     _add_tree_layer()
     _add_scatter_layer("Shrubs", _make_shrub_mesh(), shrub_count, 0.35, 0.8, 0.35, Color(0.22, 0.42, 0.19))
     _add_scatter_layer("ForestRocks", _make_rock_mesh(), rock_count, 0.45, 1.25, 0.35, Color(0.38, 0.39, 0.37))
+    _add_trail_and_landmark()
 
 func _add_tree_layer() -> void:
     var trunk := CylinderMesh.new()
@@ -89,3 +90,38 @@ func _add_scatter_layer(layer_name: String, mesh: Mesh, count: int,
     layer.multimesh = multimesh
     layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
     add_child(layer)
+
+func _add_trail_and_landmark() -> void:
+    # A visible dirt trail follows the cleared north-south walking lane.
+    var trail_mesh := PlaneMesh.new()
+    trail_mesh.size = Vector2(4.2, region_size - 8.0)
+    var trail_material := StandardMaterial3D.new()
+    trail_material.albedo_color = Color(0.34, 0.25, 0.16)
+    trail_material.roughness = 1.0
+    trail_mesh.material = trail_material
+    var trail := MeshInstance3D.new()
+    trail.name = "ForestDirtTrail"
+    trail.mesh = trail_mesh
+    trail.position = Vector3(0.0, 0.025, 0.0)
+    trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    add_child(trail)
+
+    # Small stone arch landmark beside the trail, leaving the route unobstructed.
+    var stone_material := StandardMaterial3D.new()
+    stone_material.albedo_color = Color(0.39, 0.40, 0.37)
+    stone_material.roughness = 1.0
+    _add_landmark_block("TrailMarkerLeft", Vector3(1.0, 3.0, 1.1), Vector3(10.0, 1.5, -82.0), stone_material)
+    _add_landmark_block("TrailMarkerRight", Vector3(1.0, 3.0, 1.1), Vector3(14.0, 1.5, -82.0), stone_material)
+    _add_landmark_block("TrailMarkerTop", Vector3(4.8, 0.9, 1.2), Vector3(12.0, 3.3, -82.0), stone_material)
+
+func _add_landmark_block(block_name: String, block_size: Vector3,
+        block_position: Vector3, material: Material) -> void:
+    var mesh := BoxMesh.new()
+    mesh.size = block_size
+    mesh.material = material
+    var marker := MeshInstance3D.new()
+    marker.name = block_name
+    marker.mesh = mesh
+    marker.position = block_position
+    marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+    add_child(marker)
