@@ -86,3 +86,7 @@ The latest recorded completed GitHub Actions run before the current animal-wande
 - Added craftable wooden_window frame: 4m wide, 3m high, using two vertical posts plus top and bottom rails; center remains open as a window aperture.
 - Added snapping to nearby wooden floor perimeter, a crafting recipe (7 wood + 2 fiber), HOME BUILDING placement entry, and partial dismantle refund (3 wood).
 - Preview remains a simple full rectangular placeholder and does not yet match the four-piece frame. No Godot runtime or phone validation has been performed.
+
+### Building preview alignment and rotation
+- Replaced the single-box placement ghost with a composite Node3D preview: wooden doors now preview as two posts plus lintel; wooden windows preview as two posts plus upper/lower rails. Other pieces retain a single-box ghost.
+- Added a quarter-turn rotation offset so manual rotation is preserved when wall/door/window pieces snap to a floor edge. This is code-level only; verify in Godot and on a phone before treating placement as validated.
